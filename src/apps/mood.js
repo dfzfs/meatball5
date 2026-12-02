@@ -33,12 +33,23 @@ const FEEL = [
     [/bored|지루|심심/i, '지루함', -1, 3, 'tired'],
     [/confus|당황|혼란|어리둥절/i, '당황', -1, 2, 'shy'],
     [/flirt|attract|두근거|끌려/i, '끌림', 1, 4, 'happy'],
+    // 5.0.1 feelings a love story or a hard day needs (the reader wrote «flustered» and it was dropped)
+    [/fluster|bashful|shy|blush|flush|쑥스|수줍|얼굴이 (?:붉|달아)|홍조/i, '쑥스러움', 1, 3, 'shy'],
+    [/touched|moved|감동|뭉클/i, '뭉클함', 2, 6, 'happy'],
+    [/grateful|thankful|gratitude|고마|감사/i, '고마움', 1, 6, 'calm'],
+    [/\bhope(?:ful)?\b|희망|기대/i, '기대', 1, 6, 'happy'],
+    [/jealous|envious|질투|샘나/i, '질투', -2, 6, 'angry'],
+    [/longing|yearn|miss(?:es|ed)? (?:him|her|them)|heartache|그리|보고 싶|애타/i, '그리움', -1, 8, 'sad'],
+    [/disappoint|letdown|실망|서운/i, '서운함', -1, 6, 'sad'],
+    [/frustrat|stuck|답답|막막/i, '답답함', -1, 4, 'angry'],
+    [/regret|후회|아쉬/i, '후회', -1, 8, 'sad'],
+    [/hesitan|torn|conflicted|망설|갈등/i, '망설임', -1, 3, 'fear'],
 ];
 // the emotion of the moment, by its kind
 const EMO = { happy: ['😊', '기쁨'], calm: ['😌', '편안'], shy: ['😳', '창피'], fear: ['😨', '두려움'], angry: ['😠', '화남'], sad: ['😢', '슬픔'], tired: ['😩', '지침'], hurt: ['🤕', '아픔'] };
 const STRONG = /\b(?:very|so|extremely|deeply|utterly|completely|really|badly|terribly)\b|너무|아주|몹시|엄청|완전|극도/i;
 const MILD = /\b(?:a little|slightly|a bit|somewhat|mildly)\b|조금|약간|살짝/i;
-const CUE = /feel|felt|embarrass|ashamed|scared|afraid|fear|panic|angry|furious|annoyed|sad|cry|cried|tears|lonely|anxious|nervous|worried|exhaust|worn out|drained|hurt|pain|guilt|happy|joy|glad|proud|relie|calm|relax|excit|thrill|love|bored|confus|blush|tremb|laugh|smile|sob|sigh|창피|부끄|무서|두려|겁|화가|짜증|슬프|울|외로|불안|걱정|지쳤|지침|녹초|아파|죄책|기쁘|행복|신나|뿌듯|안도|편안|설레|두근|지루|당황|한숨|웃/i;
+const CUE = /feel|felt|fluster|shy|flush|touched|grateful|thank|hope|jealous|longing|miss|disappoint|frustrat|regret|hesita|conflicted|쑥스|수줍|붉|달아오|고마|질투|그리|서운|답답|후회|망설|embarrass|ashamed|scared|afraid|fear|panic|angry|furious|annoyed|sad|cry|cried|tears|lonely|anxious|nervous|worried|exhaust|worn out|drained|hurt|pain|guilt|happy|joy|glad|proud|relie|calm|relax|excit|thrill|love|bored|confus|blush|tremb|laugh|smile|sob|sigh|창피|부끄|무서|두려|겁|화가|짜증|슬프|울|외로|불안|걱정|지쳤|지침|녹초|아파|죄책|기쁘|행복|신나|뿌듯|안도|편안|설레|두근|지루|당황|한숨|웃/i;
 
 // «very embarrassed | tripped in front of everyone» -> a piece, or null (a word that is no feeling)
 export function pieceOf(v, mods = {}) {

@@ -44,3 +44,9 @@ test('the reader is asked «felt» only when a feeling word is in the reply', as
     assert.deepEqual(ids('She bought bread.'), []);
     assert.deepEqual(ids('Her face burned; she was so embarrassed.'), ['felt']);
 });
+
+test('5.0.1 feelings a love story needs are kept (not dropped)', async () => {
+    const { pieceOf } = await import(src('apps/mood.js'));
+    for (const [v, n] of [['flustered | cheeks flushed', '쑥스러움'], ['touched | a kind word', '뭉클함'], ['grateful', '고마움'], ['jealous | saw them together', '질투'], ['conflicted | wants to stay', '망설임'], ['얼굴이 붉어짐', '쑥스러움']]) assert.equal(pieceOf(v)?.name, n, v);
+    assert.equal(pieceOf('very embarrassed | tripped')?.name, '창피함', 'the old words first');
+});
