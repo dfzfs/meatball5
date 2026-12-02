@@ -77,7 +77,9 @@ export function buildClassifierPrompt({ reg, states = {}, envOf = () => ({}), re
     // that remembers the start of a prompt (prompt caching) then pays for the changing tail only. The output form is
     // said once more at the very end, where a small model looks last.
     const steady = keys.filter((k) => typeof k.when !== 'function'), due = keys.filter((k) => typeof k.when === 'function');
-    const line = (k) => `${k.line}${k.quote ? '   (quote)' : ''}`;
+    // 👥 a personal key says on its own line that the other followed people get lines too (a rule far above is easy to miss)
+    const per = who?.others?.length ? `   (also «${who.others[0]}> …»${who.others.length > 1 ? ` · «${who.others.slice(1).join('> …» · «')}> …»` : ''} for them)` : '';
+    const line = (k) => `${k.line}${k.quote ? '   (quote)' : ''}${per && reg.get(k.app)?.personal ? per : ''}`;
     return [
         '[ROLE]\nYou are a story clerk. From [NEW TEXT], write what changed in the current state, and what the state is still missing.',
         `[RULES]\n${rules.map((r, i) => `${i + 1}. ${r}`).join('\n')}`,

@@ -58,6 +58,7 @@ test('the reader is told whose lines to name, only while someone else is followe
     t.record(1, [['got', '달래> 산딸기']]);
     const p = buildClassifierPrompt({ reg: t.E.reg, states: t.E.states(), envOf: t.E.envOf, reply: '숲길.', who: t.E.who().c });
     assert.match(p, /Lines of got, lost are kept per person\. A line about 달래 starts with that name/);
+    assert.match(p, /\ngot: .*\(also «달래> …» for them\)/, 'the key line itself says so');
     assert.match(p, /달래> .*산딸기/);
 });
 
