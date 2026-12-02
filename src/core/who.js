@@ -60,7 +60,7 @@ export function split(v, c, known = [], alias = {}) {
 export function whoRule(c, keys = []) {
     if (!c?.others?.length || !keys.length) return '';
     const list = keys.join(', ');
-    return `Lines of ${list} are kept per person. A line about ${c.others.join(' or ')} starts with that name and «>» (${keys[0]}: ${c.others[0]}> …). A line with no name is about ${c.main}. Leave out anyone else.`;
+    return `Lines of ${list} are kept per person. A line about ${c.others.join(' or ')} starts with that name and «>» (${keys[0]}: ${c.others[0]}> …). A line with no name is about ${c.main}. Whenever the text shows one of these things for ${c.others.join(' or ')} too (a feeling on the face, eating, tiredness, something given or taken), write that person's own line as well — they are followed as closely as ${c.main}. Leave out anyone else.`;
 }
 // While one other character takes the person's place: the personal apps speak about them.
 export const mainRule = (c, user) => (c && c.main && user && c.main !== user ? `The tracked character is ${c.main} (not ${user}): personal lines are about ${c.main}.` : '');
