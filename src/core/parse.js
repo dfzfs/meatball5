@@ -1,6 +1,8 @@
 // Reads the classifier's answer line by line and keeps only lines that pass every check.
 import { quoteOk } from './text.js';
 import { WITH_SPLIT } from './names.js';
+// 👥 a personal line may start with «Name> »: the app checks the value after it
+export const unPerson = (v) => String(v ?? '').replace(/^\s*[^>=|:\n]{1,24}?\s*>\s*(?=\S)/, '');
 
 // The reader sometimes names the person's own character by how the story addresses them («당신», «you», «User»).
 // In a name place that is the person's character; in «with» (who else is present) it is left out.
@@ -71,7 +73,7 @@ export function validate(parsed, { reg, text, reply = null, envOf = () => ({}), 
         const kd = app.keys.find((k) => k.id === ln.k);
         if (kd.quote && !quoteOk(ln.q, text)) { dropped.push({ raw, why: 'no-quote', ...(ln.n != null ? { n: ln.n } : {}) }); continue; }
         let ok = true, hold = false;
-        try { if (app.check) { const r = app.check({ k: ln.k, v: ln.v, q: ln.q }, { ...envOf(app.id), text, ...(reply != null ? { reply } : {}), ...(states ? { state: states[app.id] } : {}) }); ok = r !== false; hold = r === 'hold'; } } catch (e) { ok = false; }
+        try { if (app.check) { const r = app.check({ k: ln.k, v: app.personal ? unPerson(ln.v) : ln.v, q: ln.q }, { ...envOf(app.id), text, ...(reply != null ? { reply } : {}), ...(states ? { state: states[app.id] } : {}) }); ok = r !== false; hold = r === 'hold'; } } catch (e) { ok = false; }
         if (!ok) { dropped.push({ raw, why: 'app-refused', ...(ln.n != null ? { n: ln.n } : {}) }); continue; }
         const rec = ln.q ? [ln.k, ln.v, ln.q] : [ln.k, ln.v];
         if (ln.n != null) rec.n = ln.n;

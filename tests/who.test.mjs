@@ -147,3 +147,11 @@ test('style.css stays under 32,000 letters (new parts go to their own files)', a
     const { readFileSync } = await import('node:fs');
     assert.ok(readFileSync(new URL('../style.css', import.meta.url), 'utf8').length < 32000);
 });
+
+test('a personal line «Name> …» passes the app\'s own check (a gauge line for a followed person is kept)', async () => {
+    const t = await setup({ apps: ['stats'], chat: chatOf([{ user: '가자.' }, { reply: '숲길.' }], '달래'), user: '하루', char: '달래', answers: ['<mb>\nstat: 달래> hp=-20\nfight: defeated 2 들쥐\n</mb>'] });
+    t.E.setWho({ mode: 'many', people: ['달래'] });
+    await t.arrive('달래가 다쳤다. 들쥐 둘을 쓰러뜨렸다.');
+    assert.equal(t.E.state('stats', '달래').v.hp, 80);
+    assert.equal(t.E.stats.dropped, 0);
+});

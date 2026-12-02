@@ -14,7 +14,7 @@
 // }
 import { Registry } from './registry.js';
 import { buildClassifierPrompt, askedKeys, turnText } from './prompt.js';
-import { parseAnswer, brokenKind, validate } from './parse.js';
+import { parseAnswer, brokenKind, validate, unPerson } from './parse.js';
 import { fold, pending, prune, unread } from './ledger.js';
 import { compose } from './note.js';
 import { meter } from './meter.js';
@@ -214,7 +214,7 @@ export class Engine {
     fix(k, v, at = null) {
         const i = Number.isInteger(at) && isReply(this.host.chat()[at]) ? at : this.lastReply(), app = this.reg.ownerOf(k);
         if (i < 0 || !app) return false;
-        try { if (app.check && app.check({ k, v: String(v), q: '' }, { ...this.envOf(app.id), text: '' }) === false) return false; } catch (e) { return false; }
+        try { if (app.check && app.check({ k, v: app.personal ? unPerson(v) : String(v), q: '' }, { ...this.envOf(app.id), text: '' }) === false) return false; } catch (e) { return false; }
         const st = this.host.store(true), fp = fingerprint(this.host.chat()[i]);
         ((st.fix ??= {})[fp] ??= []).push([k, String(v)]);
         this.touch(); this.host.saveChat(); this.refresh(); this.host.changed();

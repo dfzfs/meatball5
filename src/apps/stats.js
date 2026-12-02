@@ -50,12 +50,12 @@ export default {
         { id: 'stat', line: 'stat: gauge=-15 (went down) / gauge=+10 (went up) / gauge==40 (the text states the value)' },
         { id: 'tag', line: 'tag: lasting condition of the user character + length if implied (sprained ankle 3d) / -name when it ends', quote: true },
         // 5.0 a fight: hp goes down (a number, or a word for how bad); who was beaten is for 💼 직업 · 📜 의뢰 to count
-        { id: 'fight', line: 'fight: what happened to the user character in a fight — "defeated 3 cave rats", "took 20 damage", "took heavy damage", "used Fire Bolt (mp 4)", "was knocked out"', when: (S, env) => !env?.text || FIGHT.test(env.text) },
+        { id: 'fight', line: 'fight: what happened to the user character in a fight — "defeated 3 cave rats", "took 20 damage", "took heavy damage", "used Fire Bolt (mp 4)", "was knocked out"', when: (S, env) => !env?.text || FIGHT.test(env.text), rules: ['fight: one «defeated N foe» line for every kind of foe beaten in the text (with the count), and one line for the harm taken.'] },
     ],
     watch: ['time'],
     rules: (env) => [`"stat" uses only these gauge names, for ${env.user || 'the user character'}${env.who?.others?.length ? ` (and, starting with the name and >, for ${env.who.others.join(', ')})` : ''}: ${bars(env).map((b) => b.key).join(', ')}. Change one only when the text shows a clear cause (a wound, a meal, a night's sleep, hard effort). Typical step: 5 to 25.`],
     start: (env) => ({ v: Object.fromEntries(bars(env).map((b) => [b.key, b.start ?? b.max])), max: Object.fromEntries(bars(env).map((b) => [b.key, b.max])), last: {}, tags: [] }),
-    check: ({ k, v }, env) => { if (k === 'tag') return tagOf(v).name.length > 0; const x = parse(v); return !!x && bars(env).some((b) => b.key.toLowerCase() === x.key); },
+    check: ({ k, v }, env) => { if (k === 'fight') return String(v).trim().length > 2 && String(v).length <= 120; if (k === 'tag') return tagOf(v).name.length > 0; const x = parse(v); return !!x && bars(env).some((b) => b.key.toLowerCase() === x.key); },
     reduce(S, { k, v, i }, env) {
         S.tags ??= [];
         if (k === 'fight') {
