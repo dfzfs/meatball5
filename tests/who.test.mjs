@@ -178,3 +178,13 @@ test('a personal line «Name> …» passes the app\'s own check (a gauge line fo
     assert.equal(t.E.state('stats', '달래').v.hp, 80);
     assert.equal(t.E.stats.dropped, 0);
 });
+
+test('5.0.1 while someone else is followed, 🫧 felt and 🎒 got/lost rules name them instead of forbidding them', async () => {
+    const { buildClassifierPrompt } = await import(src('core/prompt.js'));
+    const t = await setup({ apps: ['scene', 'bag', 'mood'], chat: CHAT(), user: '하루', char: '달래' });
+    t.E.setWho({ mode: 'many', people: ['달래'] });
+    const p = buildClassifierPrompt({ reg: t.E.reg, states: t.E.states(), envOf: t.E.envOf, reply: '달래 blushed and cried out; 하루 sighed in relief.', who: t.E.who().c });
+    assert.match(p, /felt is about .* of 하루 and, starting with the name and >, of 달래/);
+    assert.doesNotMatch(p, /Not other people's feelings/);
+    assert.match(p, /own belongings \(or, starting with the name and >, 달래's\)/);
+});

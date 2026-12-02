@@ -88,7 +88,9 @@ export default {
     desc: '시간이 지나면 사라지는 기분 조각이 모여 지금 감정이 돼요. 욕구가 바닥나면 저절로 붙어요.',
     keys: [{ id: 'felt', line: 'felt: a strong feeling the user character got (or worn out: "exhausted"), | why — "very embarrassed | tripped in front of everyone"', when: cueOr(CUE) }],
     watch: ['time'],
-    rules: (env) => [`felt is only about ${env.user || 'the user character'}'s own strong feelings that the text shows (a blush, tears, a shout, a sigh of relief), at most two per reply. Not other people's feelings, not small passing ones.`],
+    rules: (env) => { const o = env.who?.others ?? []; return [o.length
+        ? `felt is about the strong feelings that the text shows (a blush, tears, a shout, a sigh of relief, a face that falls) of ${env.user || 'the user character'} and, starting with the name and >, of ${o.join(', ')} — at most two per person per reply. Not anyone else's, not small passing ones.`
+        : `felt is only about ${env.user || 'the user character'}'s own strong feelings that the text shows (a blush, tears, a shout, a sigh of relief), at most two per reply. Not other people's feelings, not small passing ones.`]; },
     start: () => ({ clock: 0, p: [], log: [] }),
     reduce(S, { k, v, i }, env) {
         if (k === 'time') {

@@ -70,7 +70,7 @@ export default {
         { id: 'lost', line: 'lost: thing used up, eaten, given, sold, broken or taken (×2 for several)' },
     ],
     watch: ['time', 'home'],
-    rules: (env) => [`got and lost are only about ${env.user || 'the user character'}'s own belongings, not money. One line per thing; a thing named again is the same thing.`],
+    rules: (env) => [`got and lost are only about ${env.user || 'the user character'}'s own belongings${env.who?.others?.length ? ` (or, starting with the name and >, ${env.who.others.join(', ')}'s)` : ''}, not money. One line per thing; a thing named again is the same thing.`],
     // a list of names (other apps read it so); counts, givers, weights and ages sit beside it
     start: (env) => ({ items: [...(env.store.startItems ?? env.peekStore?.('wallet')?.startItems ?? [])], qty: {}, gift: {}, kg: {}, age: {}, bad: {}, clock: 0, power: (() => { try { return env.world?.('utilities')?.power !== false; } catch (e) { return true; } })() }),
     check: ({ v }) => String(v).length <= 80,
