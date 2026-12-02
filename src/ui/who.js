@@ -9,7 +9,9 @@ export function candidates(E) {
     const user = E.host.names().user;
     let list = [];
     try { list = E.roster() ?? E.known(); } catch (e) { list = []; }
-    return [...new Set(list)].filter((n) => n && n !== user).slice(0, 24);
+    // 5.0.1 a card title that is not a person («시험 · 표류 섬») is left out once the card's character is known by name
+    let title = ''; try { title = E.host.cardCast?.()?.names?.length ? E.host.names().char : ''; } catch (e) { title = ''; }
+    return [...new Set(list)].filter((n) => n && n !== user && n !== title).slice(0, 24);
 }
 
 // The card in 설정 › 인물
