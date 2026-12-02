@@ -8,7 +8,7 @@ import { split } from './who.js';
 // -> { appId: state }
 // who (optional, 5.0 👥 누구 상태): { c: cast(…), known: [names], alias } — a `personal` app keeps one state per person:
 // S[app] is the main person's, S._per[app][name] each other person's (made by the app's own start, with env.user = name).
-export function fold({ chat = [], records = {}, fixes = {}, reg, envOf = () => ({}), upto = Infinity, each = null, allow = null, plain = false, who = null }) {
+export function fold({ chat = [], records = {}, fixes = {}, reg, envOf = () => ({}), upto = Infinity, each = null, allow = null, plain = false, who = null, skip = null }) {
     const S = {};
     const others = who?.c?.others ?? [];
     const per = {};   // appId -> { name -> state }
@@ -27,8 +27,10 @@ export function fold({ chat = [], records = {}, fixes = {}, reg, envOf = () => (
         if (!isStory(m)) continue;   // hidden replies still count: hiding only takes them out of the prompt
         const fp = fingerprint(m);
         // what the reader recorded for this reply, then what the person corrected by hand on it
-        const lines = [...(records[fp]?.L ?? []), ...(fixes[fp] ?? [])];
-        for (const [k, v0, q] of lines) {
+        const own = records[fp]?.L ?? [], hand = fixes[fp] ?? [];
+        const lines = [...own, ...hand];
+        for (let li = 0; li < lines.length; li++) {
+            const [k, v0, q] = lines[li], byHand = li >= own.length;   // (5.0: an app may tell a tap from the reader's line)
             const app = reg.ownerOf(k);
             if (!app?.reduce) continue;   // the app that owned this key is off: its lines are simply not counted
             // older records may name the person's own character «당신» / «you»: read as their name (see parse.meToUser)
@@ -37,14 +39,16 @@ export function fold({ chat = [], records = {}, fixes = {}, reg, envOf = () => (
             if (v == null) continue;
             // 📌 고정 명단: a line about someone who is not on the roster stays in the data but is not counted
             if (allow) { try { v = allow(k, v); } catch (e) { /* counted as written */ } if (v == null) continue; }
+            // 「이미 셈함」: the story repeating what a tap already counted (src/core/tapped.js)
+            if (skip && skip(k, v, i, byHand)) continue;
             // 👥 the person a personal line is about (the owner decides; a personal watcher follows the same person)
             let to = '', val = v;
             if (app.personal && who) { const r = split(v, who.c, who.known ?? [], who.alias ?? {}); if (!r || (r.to && !others.includes(r.to))) continue; to = r.to; val = r.v; }
-            for (const [st, vv, env] of to ? [[stateFor(app, to), val, envFor(app.id, to)]] : [[S[app.id], val, envOf(app.id)]]) { try { app.reduce(st, { k, v: vv, q: q ?? '', i }, env); } catch (e) { /* one bad line never breaks the ledger */ } }
+            for (const [st, vv, env] of to ? [[stateFor(app, to), val, envFor(app.id, to)]] : [[S[app.id], val, envOf(app.id)]]) { try { app.reduce(st, { k, v: vv, q: q ?? '', i, hand: byHand }, env); } catch (e) { /* one bad line never breaks the ledger */ } }
             for (const w of reg.watchers(k)) {
                 // a personal watcher hears a personal owner's line for that person; anything else as written
                 const [st, vv, env] = w.personal && to ? [stateFor(w, to), val, envFor(w.id, to)] : w.personal && app.personal ? [S[w.id], val, envOf(w.id)] : [S[w.id], v, envOf(w.id)];
-                try { w.reduce(st, { k, v: vv, q: q ?? '', i, watched: true }, env); } catch (e) { /* same */ }
+                try { w.reduce(st, { k, v: vv, q: q ?? '', i, watched: true, hand: byHand }, env); } catch (e) { /* same */ }
             }
         }
         if (each) { try { each(i, S); } catch (e) { /* a watcher never breaks the ledger */ } }   // the states as they stand after message i

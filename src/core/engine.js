@@ -24,6 +24,7 @@ import { dayStart } from './report.js';
 import { gate, rosterRule, knownIn, onRoster, PERSON_KEYS, ROSTER_START } from './roster.js';
 import { whoOf, cast as castOf, MAX_OTHERS } from './who.js';
 import { worldOf, isRead, nameRule, wanted } from './world.js';
+import { remember, tapRule, skipper } from './tapped.js';
 
 export const STORE_V = 1;
 // Lines the reader wrote that were not kept, kept beside the record for the "how it was judged" view (small: 6 at most).
@@ -98,6 +99,8 @@ export class Engine {
             // read-only copy of another app's own saved data for this chat (null when that app is off)
             // a hand correction on the newest reply, as if the person had made it (same checks; gone if that reply is swiped away)
             fix: (k, v, at) => this.fix(k, v, at),
+            // 「이미 셈함」: a card's tap — fixed like a hand correction, and the next reply will not count it again
+            tap: (k, v) => { const i = this.lastReply(); if (!this.fix(k, v)) return false; remember(this.host.store(true), k, v, i); this.host.saveChat(); return true; },
             peekStore: (other) => { if (other === id || !this.reg.has(other)) return null; try { return JSON.parse(JSON.stringify(st?.apps?.[other] ?? {})); } catch (e) { return null; } },
         };
     };
@@ -194,7 +197,7 @@ export class Engine {
         if (this.cache.rev === this.rev && this.cache.key === key) return this.cache.S;
         let S = {};
         this.folding = true;
-        try { S = fold({ chat, records: st?.ev ?? {}, fixes: st?.fix ?? {}, reg: this.reg, envOf: this.envOf, allow: this.allow(), who: this.whoFold() }); } finally { this.folding = false; }
+        try { S = fold({ chat, records: st?.ev ?? {}, fixes: st?.fix ?? {}, reg: this.reg, envOf: this.envOf, allow: this.allow(), who: this.whoFold(), skip: skipper(st) }); } finally { this.folding = false; }
         this.cache = { rev: this.rev, key, S };
         return S;
     }
@@ -398,7 +401,7 @@ export class Engine {
                 const upto = job.i;
                 const states = fold({ chat: this.host.chat(), records: st.ev, fixes: st.fix ?? {}, reg: this.reg, envOf: this.envOf, allow: this.allow(), upto });
                 const turn = { text: turnText({ reply: job.reply, user: job.user }), at: job.i, read: Object.keys(st.ev).length, force: !!force };
-                const prompt = this.withBrief(buildClassifierPrompt({ reg: this.reg, states, envOf: this.envOf, reply: job.reply, user: job.user, turn, roster: this.roster(), out: this.outLang(), who: this.who().c, worldRule: this.worldRule() }));
+                const prompt = this.withBrief(buildClassifierPrompt({ reg: this.reg, states, envOf: this.envOf, reply: job.reply, user: job.user, turn, roster: this.roster(), out: this.outLang(), who: this.who().c, worldRule: this.worldRule(), tapRule: tapRule(this.host.store(false), job.i) }));
                 const ks = sigOf(this.reg, states, this.envOf, turn);   // the keys really asked this time (conditional ones only when due)
                 if (!prompt) break;
                 let answer = '';
@@ -499,7 +502,7 @@ export class Engine {
                 if (!jobs.length) continue;
                 const states = fold({ chat: this.host.chat(), records: st.ev, fixes: st.fix ?? {}, reg: this.reg, envOf: this.envOf, allow: this.allow(), upto: jobs[0].i });
                 const turn = { text: turnText({ jobs }), at: jobs[0].i, read: Object.keys(st.ev).length, force: false };
-                const prompt = this.withBrief(buildClassifierPrompt({ reg: this.reg, states, envOf: this.envOf, jobs, turn, roster: this.roster(), out: this.outLang(), who: this.who().c, worldRule: this.worldRule() }));
+                const prompt = this.withBrief(buildClassifierPrompt({ reg: this.reg, states, envOf: this.envOf, jobs, turn, roster: this.roster(), out: this.outLang(), who: this.who().c, worldRule: this.worldRule(), tapRule: tapRule(this.host.store(false), jobs.at(-1)?.i ?? -1) }));
                 const ks = sigOf(this.reg, states, this.envOf, turn);
                 if (!prompt) break;
                 let answer = '';

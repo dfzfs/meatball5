@@ -32,7 +32,7 @@ export function draw(body, ctx) {
     const note = cur ? [cur.from ? `${cur.from}에게 받음` : '', cur.n > 1 ? `${cur.n}개` : ''].filter(Boolean) : [];
     const results = picking ? (query ? big.search(query, 48) : SUGGEST) : [];
     body.innerHTML = `<div class="mb4-bag">
-        <div class="mb4-bag-h"><b>${inv.length}</b><small>/ ${cap}칸</small></div>
+        <div class="mb4-bag-h"><b>${inv.length}</b><small>/ ${cap}칸</small>${ctx.weight ? `<small class="${ctx.weight.now > ctx.weight.max ? 'mb4-bad' : ''}" title="들 수 있는 무게">· ${ctx.weight.fmt(ctx.weight.now)} / ${ctx.weight.max}kg${ctx.weight.now > ctx.weight.max ? ' 무거워요' : ''}</small>` : ''}</div>
         <div class="mb4-inv" role="list">${inv.map((it) => slotHtml(it, 22, it.name === picked ? 'on' : '')).join('')}${emptySlot.repeat(Math.max(0, cap - inv.length))}</div>
         ${cur ? `<div class="mb4-inv-d" data-detail>
             <div class="mb4-inv-dh"><span class="mb4-inv-s big">${big.thing(cur.name, 24)}</span><div class="mb4-inv-dt"><b>${esc(cur.name)}</b>${note.length ? `<small>「${esc(note.join(' · '))}」</small>` : '<small>가지고 있어요</small>'}</div></div>
