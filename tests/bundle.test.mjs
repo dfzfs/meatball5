@@ -17,9 +17,9 @@ async function world(settings = {}) {
     return { d, t, R, s: s.meatball5, seen, on };
 }
 
-test('catalog: four bundles, every app they name is in the catalog; game apps live in meatball5-game', async () => {
+test('catalog: five bundles, every app they name is in the catalog; game apps live in meatball5-game', async () => {
     const C = await import(src('apps/catalog.js'));
-    assert.deepEqual(C.BUNDLES.map((b) => b.id), ['life', 'self', 'apoc', 'rpg']);
+    assert.deepEqual(C.BUNDLES.map((b) => b.id), ['rp', 'life', 'self', 'apoc', 'rpg']);
     for (const b of C.BUNDLES) for (const id of b.apps) assert.ok(C.BUILTIN.some((a) => a.id === id), `${b.id}: ${id}`);
     for (const id of C.GAME_APPS) assert.match(C.BUILTIN.find((a) => a.id === id).ext, /^meatball5-(game|world)$/);
     assert.ok(C.BUNDLES.find((b) => b.id === 'self').apps.includes('craft'));
@@ -31,13 +31,31 @@ test('앱스토어 › 🎮 게임처럼 켜기: a bundle switches its apps on a
     const W = await import(src('ui/win.js'));
     await W.open(R, 'market'); await wait();
     const root = d.getElementById('mb4-win');
-    assert.match(root.textContent, /게임처럼 켜기/);
+    assert.match(root.textContent, /묶음으로 켜기/);
     on.add('market');   // a game app of another bundle, on from before
     root.querySelector('[data-bundle="self"]').click(); await wait(60);
     assert.ok(seen.includes('life') && seen.includes('craft'));
     assert.equal(on.has('market'), false, 'another game\'s app goes off');
     assert.ok(!seen.includes('scene'), 'what is on stays as it is');
     assert.equal(s.bundle, 'self'); assert.equal(s.bundleTheme, 'self');
+    W.close();
+});
+
+test('💕 기본 롤플: no game app, no theme; choosing it turns the game apps of another bundle off', async () => {
+    const C = await import(src('apps/catalog.js'));
+    const B = C.BUNDLES.find((b) => b.id === 'rp');
+    assert.equal(B.apps.some((id) => C.GAME_APPS.includes(id)), false);
+    assert.equal(B.theme, undefined);
+    const { d, R, s, seen, on } = await world({ bundle: 'rpg', bundleTheme: 'rpg' });
+    const W = await import(src('ui/win.js'));
+    await W.open(R, 'market'); await wait();
+    on.add('skills'); on.add('job');
+    d.getElementById('mb4-win').querySelector('[data-bundle="rp"]').click(); await wait(60);
+    assert.ok(seen.includes('bonds') && seen.includes('life') && seen.includes('heart'));
+    assert.equal(on.has('skills') || on.has('job'), false, 'game apps go off');
+    assert.equal(s.bundle, 'rp'); assert.equal(s.bundleTheme, undefined);
+    const L = await import(src('st/look.js'));
+    assert.equal(L.themeNow({ panel: {}, bundleTheme: s.bundleTheme }), 'clean');
     W.close();
 });
 

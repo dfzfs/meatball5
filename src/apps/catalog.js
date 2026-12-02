@@ -106,6 +106,7 @@ export const SHELVES = [
 // 5.0 🎮 게임처럼 켜기: a bundle switches a set of apps on, wears its theme (unless the person picked one) and suggests
 // reading the world. Nothing more: it has no code of its own, and any app can be switched off again one by one.
 export const BUNDLES = [
+    { id: 'rp', icon: '💕', name: '기본 롤플', desc: '게임 없이 · 생활 수치 · 기분 · 호감 · 관계 · 날짜만 가볍게 세요', apps: ['scene', 'people', 'life', 'mood', 'bonds', 'heart', 'mind', 'calendar', 'record'] },
     { id: 'life', icon: '🏠', name: '인생 시뮬', theme: 'life', desc: '욕구 · 기분 · 기술 · 직업 · 보상으로 하루하루를 살아요', set: { cfg: { job: { mode: 'life' } } }, apps: ['scene', 'stats', 'life', 'mood', 'bag', 'wallet', 'skills', 'traits', 'job', 'chance', 'reward', 'home', 'todo', 'calendar'] },
     { id: 'self', icon: '🏝', name: '자급자족', theme: 'self', desc: '맨손에서 모으고 · 만들고 · 심고 · 길러요', apps: ['scene', 'life', 'mood', 'bag', 'skills', 'craft', 'home', 'reward'] },
     { id: 'apoc', icon: '🧟', name: '아포칼립스', theme: 'apoc', desc: '다치고 · 뒤지고 · 막고 · 버텨요', apps: ['scene', 'stats', 'life', 'mood', 'bag', 'loot', 'skills', 'traits', 'home', 'gear'] },
