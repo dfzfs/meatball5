@@ -46,7 +46,7 @@ const CUE = {
 
 export default {
     api: 1, id: 'life', name: '생활', icon: '🧸', color: '#f4978e', cost: 'low',
-    personal: true,   // 4.32 👥 누구 상태: one for each person followed
+    personal: true,   // 5.0 👥 누구 상태: one for each person followed
     desc: '시간이 흐르면 허기 · 졸림 · 청결 · 사람이 저절로 줄어요. 먹고 자고 씻고 누굴 만나면 다시 차요.',
     keys: [
         { id: 'ate', line: 'ate: what was eaten — add "snack" or "feast" when it was one', when: (S, env) => on(env, 'food') && cueOr(CUE.ate)(S, env) },

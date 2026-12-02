@@ -35,6 +35,7 @@ export const listOf = (S, n = 15) => (S?.items ?? []).slice(-n).map((x) => label
 export default {
     api: 1,
     id: 'bag',
+    personal: true,   // 5.0 👥 누구 상태: one for each person followed
     name: '가방',
     icon: '🎒',
     color: '#c08552',

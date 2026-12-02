@@ -3,6 +3,7 @@
 // behind it. One at a time; a click outside it or Esc puts it away. On a narrow screen it opens inside the drawer.
 // (Until 4.20 this was «the phone»; every screen the phone had is here, the phone's shell is gone.)
 import { ctx, cfg, saveCfg, store, saveChat, hasChat, profiles, names, toast, VERSION, KEY } from '../st/host.js';
+import { whoCard, wireWho, whoBar, wireWhoBar } from './who.js';
 import { BUILTIN, PRESETS, COST, SHELVES, SHARED, entryOf, homeOf } from '../apps/catalog.js';
 import { suggest } from '../core/suggest.js';
 import * as HG from '../core/home.js';
@@ -606,20 +607,26 @@ function drawMarket(body) {
 
 // ── one app ──
 function drawApp(body) { const id = view.slice(4); if (!meta(id)) { go('home'); return; } body.innerHTML = '<div class="mb4-page"></div>'; appTab(body.firstElementChild, id); }
+// 👥 which followed person each personal app's window shows ('' = the main person); kept for this page only
+const whoOn = {};
 function mountApp(body, id) {
     const def = R.engine.reg.get(id), E = R.engine;
     if (!def) { body.innerHTML = ''; return; }
     if (!hasChat()) { body.innerHTML = kit.empty(def.icon ?? '📦', '채팅을 열면 쓸 수 있어요'); return; }
     if (!def.render) { body.innerHTML = kit.empty(def.icon ?? '📦', '이 앱은 화면 없이 뒤에서 일해요'); return; }
     store(true);
-    const env = E.envOf(id);
+    // 👥 a personal app shows one followed person at a time: a name row on top, and what is fixed here is theirs («Name> »)
+    const W = def.personal ? E.who().c : null;
+    let who = W && W.others.includes(whoOn[id]) ? whoOn[id] : '';
+    const env = who ? { ...E.envOf(id), user: who, who } : E.envOf(id);
     const api = {
         env, store: env.store, cfg: env.cfg, kit,
-        state: () => E.state(id),
+        who: () => who || (W?.main ?? ''),
+        state: () => E.state(id, who),
         // is the chat this screen was drawn for still the one open? (a tap call may come back after the chat was switched)
         same: () => { try { return hasChat() && store(false)?.apps?.[id] === env.store; } catch (e) { return false; } },
         save: () => { saveChat(); saveCfg(); E.touch(); E.refresh(); R.redrawFrame(); },
-        fix: (k, v, at) => { const ok = E.fix(k, v, at); if (!ok) toast(E.lastReply() < 0 ? 'AI 답이 하나는 있어야 고칠 수 있어요.' : '그 값은 넣을 수 없어요.', 'warning'); else { clearTimeout(fixDraw); fixDraw = setTimeout(() => draw(true), 0); } return ok; },
+        fix: (k, v, at) => { const ok = E.fix(k, who && E.reg.ownerOf(k)?.personal ? `${who}> ${v}` : v, at); if (!ok) toast(E.lastReply() < 0 ? 'AI 답이 하나는 있어야 고칠 수 있어요.' : '그 값은 넣을 수 없어요.', 'warning'); else { clearTimeout(fixDraw); fixDraw = setTimeout(() => draw(true), 0); } return ok; },
         redraw: () => draw(true), toast, close,
         // the phone's ⋯ menu: [{ icon, label, sub?, act, disabled?, cur? } | { sec: '제목' }] (only while this app is shown)
         menu: (items) => { menuItems = Array.isArray(items) ? items : []; $('[data-more]').hidden = !(menuItems.length || pageParts.length); },
@@ -661,8 +668,10 @@ function mountApp(body, id) {
             cardOf: (other) => (E.reg.has(other) ? E.envOf(other).card : null),
         } } : {}),
     };
-    body.innerHTML = `<div class="mb4-app mb4-app-${esc(id)}"></div>`;
-    try { def.render(body.firstElementChild, api); }
+    const bar = W ? whoBar(E, who) : '';
+    body.innerHTML = `${bar}<div class="mb4-app mb4-app-${esc(id)}"></div>`;
+    if (bar) wireWhoBar(body, (n) => { whoOn[id] = n; mountApp(body, id); });
+    try { def.render(body.querySelector('.mb4-app'), api); }
     catch (e) { console.warn(`[meatball] ${id} render`, e); body.innerHTML = kit.empty('⚠', `${def.name ?? id} 앱에서 오류가 났어요`, '앱을 업데이트하거나 🛍 앱스토어에서 지워 주세요'); }
 }
 
@@ -851,7 +860,8 @@ function drawSet(body) {
             <button class="mb4-btn wide" data-go="pset">🎨 화면 꾸미기 (배치 · 아이콘 줄 · 글자 크기)</button>
             <button class="mb4-btn ghost wide" data-go="faces">🙂 인물 얼굴 (이모지 · 그림)</button>`)}
             <button class="mb4-btn ghost wide" data-go="mascot">🐱 마스코트</button>`,
-        people: `        ${kit.card('사람', `${sw('data-c="roster"', c.roster !== false, '고정 명단', '명단에 있는 사람만 읽고 · 적고 · 보여 줘요. 끄면 예전처럼 새 이름이 저절로 늘어요')}<button class="mb4-btn ghost wide" data-go="app:people">명단 고치기 (인물 창)</button>`)}
+        people: `        ${whoCard(E, kit)}
+        ${kit.card('사람', `${sw('data-c="roster"', c.roster !== false, '고정 명단', '명단에 있는 사람만 읽고 · 적고 · 보여 줘요. 끄면 예전처럼 새 이름이 저절로 늘어요')}<button class="mb4-btn ghost wide" data-go="app:people">명단 고치기 (인물 창)</button>`)}
             ${kit.card('🙂 인물 얼굴', `${(() => { const ns = PF.names().slice(0, 12); return ns.length ? `<div class="mb4-chips">${ns.map((x) => `<button class="mb4-chipbtn mb4-pfchip" data-go="faces" data-fname="${esc(x)}"><span class="mb4-face">${kit.faceIn(x)}</span>${esc(x)}</button>`).join('')}</div>` : ''; })()}
                 <button class="mb4-btn wide" data-go="faces">🙂 얼굴 정하기 (이모지 · 그림)</button>
                 ${kit.hint('👥 인물 앱의 각 사람 「✏️ 직접 고치기 · 얼굴」에서도 정할 수 있어요. 같은 얼굴이에요.')}`)}`,
@@ -927,6 +937,7 @@ function drawSet(body) {
     body.querySelectorAll('[data-every]').forEach((b) => b.addEventListener('click', () => { c.every = +b.dataset.every; saveCfg(); R.kick?.(); draw(true); }));
     wireTrCard(body);
     wireDoctor(body);
+    wireWho(body, E, () => { E.touch(); E.refresh(); R.redrawFrame(); draw(true); });
     const download = (name, data) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
     const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
     body.querySelectorAll('[data-bak]').forEach((b) => b.addEventListener('click', () => {

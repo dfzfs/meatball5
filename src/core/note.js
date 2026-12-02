@@ -15,7 +15,7 @@ export const MUST_HEAD = '[The user\'s own direction for this reply — it comes
 // so it does not spend what was not sent. Who goes first: on a reroll the app that spoke in the reply being rewritten
 // (`win`), otherwise the ones that were held last time (`held`), otherwise the order the apps were switched on.
 // -> also { held: [appId], win: [appId] }
-export function compose({ reg, states = {}, envOf = () => ({}), muted = () => false, side = null }) {
+export function compose({ reg, states = {}, envOf = () => ({}), muted = () => false, side = null, who = null }) {
     const state = [], now = [], must = [], by = {}, screened = [], sides = [];
     const screens = reg.list().filter((a) => typeof a.screen === 'function');
     // -> the line to send ('' = held back)
@@ -37,6 +37,12 @@ export function compose({ reg, states = {}, envOf = () => ({}), muted = () => fa
         try { n = app.note(states[app.id], envOf(app.id)); } catch (e) { n = null; }
         if (!n) continue;
         const s = lines(n.state, app.id), w = lines(n.now, app.id), m = lines(n.must, app.id);
+        // 👥 a personal app's background lines for each other followed person, under their name (their «now» stays home)
+        if (app.personal && who?.others?.length) for (const nm of who.others) {
+            let o = null;
+            try { o = app.note(states._per?.[app.id]?.[nm], { ...envOf(app.id), user: nm, who: nm }); } catch (e) { o = null; }
+            for (const l of lines(o?.state, app.id)) s.push(`${nm}: ${l}`);
+        }
         if (s.length || w.length || m.length) by[app.id] = { state: s, now: [...w, ...m] };
         state.push(...s); must.push(...m);
         if (app.side && w.length) sides.push({ id: app.id, w, at: now.length }); else now.push(...w);

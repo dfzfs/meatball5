@@ -46,6 +46,7 @@ const unitOf = (env) => (env.store.unit ? ` ${env.store.unit}` : '');
 export default {
     api: 1,
     id: 'wallet',
+    personal: true,   // 5.0 👥 누구 상태: one for each person followed
     name: '지갑',
     icon: '💰',
     color: '#f4a261',

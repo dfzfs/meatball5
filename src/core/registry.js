@@ -1,6 +1,6 @@
 // App registry: which apps are active and which classifier key belongs to which app.
 // An app that is not in the registry does not exist for the engine: no keys, no notes, no state.
-export const API = 1;       // contract version the core speaks
+export const API = 2;       // contract version the core speaks (2 = 5.0: personal · parts · world · bundles)
 export const MIN_API = 1;   // oldest app contract still accepted
 
 const ID = /^[a-z][a-z0-9-]{1,31}$/;
@@ -16,6 +16,11 @@ export function checkDef(def) {
     if (def.api < MIN_API) return 'too-old';
     if (def.cost && !COSTS.has(def.cost)) return 'bad-cost';
     if (def.side != null && typeof def.side !== 'boolean') return 'bad-side';
+    // 5.0 (api 2): personal (👥 one state per followed person) · world (the 🌍 lists it reads) · bundles · parts
+    if (def.personal != null && typeof def.personal !== 'boolean') return 'bad-personal';
+    if (def.world != null && (!Array.isArray(def.world) || def.world.some((w) => !/^[a-z]{2,16}$/.test(String(w))))) return 'bad-world';
+    if (def.parts != null && (!Array.isArray(def.parts) || def.parts.some((p) => !/^[a-z][a-z0-9-]{1,23}$/.test(String(p?.id ?? '')) || typeof p.name !== 'string'))) return 'bad-parts';
+    if (def.bundles != null && (!Array.isArray(def.bundles) || def.bundles.some((b) => !/^[a-z][a-z0-9-]{1,23}$/.test(String(b?.id ?? '')) || !Array.isArray(b.apps)))) return 'bad-bundles';
     for (const k of def.keys ?? []) {
         if (!KEY.test(String(k?.id ?? ''))) return 'bad-key';
         if (typeof k.line !== 'string' || !k.line.startsWith(`${k.id}:`)) return 'bad-key-line';

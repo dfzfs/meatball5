@@ -2,11 +2,21 @@
 // so swipes, deletions, edits and branches are always right — the state is whatever the chat on screen adds up to.
 import { fingerprint, isReply, isStory, isHidden, body } from './text.js';
 import { meToUser } from './parse.js';
+import { split } from './who.js';
 
 // chat: messages · records: { fingerprint: { L: [[key, value, quote?], ...] } } · fixes: { fingerprint: [[key, value], ...] } · reg: active apps
 // -> { appId: state }
-export function fold({ chat = [], records = {}, fixes = {}, reg, envOf = () => ({}), upto = Infinity, each = null, allow = null, plain = false }) {
+// who (optional, 5.0 👥 누구 상태): { c: cast(…), known: [names], alias } — a `personal` app keeps one state per person:
+// S[app] is the main person's, S._per[app][name] each other person's (made by the app's own start, with env.user = name).
+export function fold({ chat = [], records = {}, fixes = {}, reg, envOf = () => ({}), upto = Infinity, each = null, allow = null, plain = false, who = null }) {
     const S = {};
+    const others = who?.c?.others ?? [];
+    const per = {};   // appId -> { name -> state }
+    const perEnv = new Map();
+    const envFor = (id, name) => { const key = `${id}@${name}`; let e = perEnv.get(key); if (e === undefined) { e = { ...envOf(id), user: name, who: name }; perEnv.set(key, e); } return e; };
+    const stateFor = (app, name) => { const a = (per[app.id] ??= {}); if (!(name in a)) { try { a[name] = app.start ? app.start(envFor(app.id, name)) : {}; } catch (e) { a[name] = {}; } } return a[name]; };
+    // -> [[state, value, env]] the line goes to (none = dropped)
+
     // one env per app for the whole sum (building one walks the chat; nothing in it changes while we add up)
     const envs = new Map(), make = envOf;
     envOf = (id) => { let e = envs.get(id); if (e === undefined) { e = make(id); envs.set(id, e); } return e; };
@@ -27,14 +37,23 @@ export function fold({ chat = [], records = {}, fixes = {}, reg, envOf = () => (
             if (v == null) continue;
             // 📌 고정 명단: a line about someone who is not on the roster stays in the data but is not counted
             if (allow) { try { v = allow(k, v); } catch (e) { /* counted as written */ } if (v == null) continue; }
-            try { app.reduce(S[app.id], { k, v, q: q ?? '', i }, envOf(app.id)); } catch (e) { /* one bad line never breaks the ledger */ }
-            for (const w of reg.watchers(k)) { try { w.reduce(S[w.id], { k, v, q: q ?? '', i, watched: true }, envOf(w.id)); } catch (e) { /* same */ } }
+            // 👥 the person a personal line is about (the owner decides; a personal watcher follows the same person)
+            let to = '', val = v;
+            if (app.personal && who) { const r = split(v, who.c, who.known ?? [], who.alias ?? {}); if (!r || (r.to && !others.includes(r.to))) continue; to = r.to; val = r.v; }
+            for (const [st, vv, env] of to ? [[stateFor(app, to), val, envFor(app.id, to)]] : [[S[app.id], val, envOf(app.id)]]) { try { app.reduce(st, { k, v: vv, q: q ?? '', i }, env); } catch (e) { /* one bad line never breaks the ledger */ } }
+            for (const w of reg.watchers(k)) {
+                // a personal watcher hears a personal owner's line for that person; anything else as written
+                const [st, vv, env] = w.personal && to ? [stateFor(w, to), val, envFor(w.id, to)] : w.personal && app.personal ? [S[w.id], val, envOf(w.id)] : [S[w.id], v, envOf(w.id)];
+                try { w.reduce(st, { k, v: vv, q: q ?? '', i, watched: true }, env); } catch (e) { /* same */ }
+            }
         }
         if (each) { try { each(i, S); } catch (e) { /* a watcher never breaks the ledger */ } }   // the states as they stand after message i
     }
     // ✏️ what the person set by hand on the screen (kept in the app's own data, no model call): laid over the sum
     // (also when the reader gets the state before a reply, so it judges from the corrected values)
     if (!plain) for (const app of reg.list()) { if (app.adjust) { try { app.adjust(S[app.id], envOf(app.id)); } catch (e) { /* optional */ } } }
+    // every followed person has a state in every personal app, even before a line about them
+    if (who && others.length) { for (const app of reg.list()) if (app.personal) for (const n of others) stateFor(app, n); S._per = per; }
     return S;
 }
 

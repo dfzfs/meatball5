@@ -1,6 +1,7 @@
 // Builds the ONE classifier prompt of a turn from the active apps. No keys -> no prompt -> no call.
 import { cleanText } from './text.js';
 import { rosterRule, PERSON_KEYS } from './roster.js';
+import { whoRule, mainRule } from './who.js';
 
 const BASE_RULES = [
     'Only what the text states. If unsure, leave the line out.',
@@ -40,7 +41,7 @@ export const askedKeys = (reg, states = {}, envOf = () => ({}), turn = null) => 
 // Rules that travel with their key (technique 3): sent only in turns where that key is asked.
 export function keyRules(k, env) { try { const r = typeof k.rules === 'function' ? k.rules(env) : k.rules; return (r ?? []).map(String).filter(Boolean); } catch (e) { return []; } }
 export const turnText = ({ reply = '', user = '', jobs = null }) => (Array.isArray(jobs) && jobs.length ? jobs.map((j) => [j.user, j.reply].filter(Boolean).join('\n')).join('\n') : [user, reply].filter(Boolean).join('\n'));
-export function buildClassifierPrompt({ reg, states = {}, envOf = () => ({}), reply = '', user = '', jobs = null, turn = null, roster = null, out = null }) {
+export function buildClassifierPrompt({ reg, states = {}, envOf = () => ({}), reply = '', user = '', jobs = null, turn = null, roster = null, out = null, who = null }) {
     const keys = askedKeys(reg, states, envOf, turn);
     if (!keys.length) return '';
     const state = [], rules = [...BASE_RULES];
@@ -48,11 +49,18 @@ export function buildClassifierPrompt({ reg, states = {}, envOf = () => ({}), re
     for (const app of reg.list()) {
         if (!asking.has(app.id)) continue;
         try { for (const l of app.stateLines?.(states[app.id], envOf(app.id)) ?? []) if (l) state.push(String(l)); } catch (e) { /* an app's state line is optional */ }
+        // 👥 each other followed person's state, under their name
+        if (app.personal && who?.others?.length) for (const n of who.others) { try { for (const l of app.stateLines?.(states._per?.[app.id]?.[n], { ...envOf(app.id), user: n, who: n }) ?? []) if (l) state.push(`${n}> ${l}`); } catch (e) { /* optional */ } }
         try { for (const r of (typeof app.rules === 'function' ? app.rules(envOf(app.id)) : app.rules) ?? []) rules.push(String(r)); } catch (e) { /* an app's extra rules are optional */ }
     }
     for (const k of [...keys.filter((x) => typeof x.when !== 'function'), ...keys.filter((x) => typeof x.when === 'function')]) for (const r of keyRules(k, envOf(k.app))) if (!rules.includes(r)) rules.push(r);
     // 📌 고정 명단: the reader is told once whom to track (instead of the list of known people), so nobody else costs a line
     if (Array.isArray(roster) && keys.some((k) => PERSON_KEYS.has(k.id))) { let user = ''; try { user = envOf(keys[0].app)?.user ?? ''; } catch (e) { user = ''; } rules.push(rosterRule(roster, user)); }
+    // 👥 누구 상태: whose lines the personal keys are
+    if (who) {
+        const pk = keys.filter((k) => reg.get(k.app)?.personal).map((k) => k.id);
+        if (pk.length) { const m = mainRule(who, who.user); if (m) rules.push(m); const r = whoRule(who, pk); if (r) rules.push(r); }
+    }
     const lr = langRules(out);
     if (lr.length && out.names) rules.splice(rules.indexOf(BASE_RULES[2]), 1);   // names are moved into the language: the «as the text does» line would fight it
     for (const r of lr) rules.push(r);

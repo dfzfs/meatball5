@@ -29,7 +29,7 @@ const hoursIn = (v) => { const t = String(v).toLowerCase(), g = (re) => { const 
 export default {
     api: 1,
     id: 'stats',
-    personal: { share: ['bars', 'sym'] },   // 4.32 👥 누구 상태: one for each person followed (the same gauges)
+    personal: true,   // 5.0 👥 누구 상태: one for each person followed (the same gauges)
     name: '수치',
     icon: '❤️',
     color: '#ff6b6b',

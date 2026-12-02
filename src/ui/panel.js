@@ -26,6 +26,7 @@ import * as big from './bigico.js';
 import * as LN from './lovenote.js';
 import * as PF from './pfaces.js';
 import { ask as askMap } from './mapfocus.js';
+import { whoBar } from './who.js';
 
 // RAIL: the folded strip — 60px with a short name under each icon (4.24 default), 44px with icons only («아이콘만»)
 export const RAIL_ICON = 44, RAIL_LABEL = 60;
@@ -111,10 +112,14 @@ export const mascot = (px, mood = moodNow()) => { const m = mascotPic(mood); ret
 // ── what the apps know, read with their own helpers ──
 // S given (📋 오늘 현황 asks for an earlier moment): exactly those states. Not given: the live ones, and an app that
 // is switched on but has nothing folded yet shows its starting values (so its bars are never missing).
+// 👥 누구 상태: whose 「나」 the panel shows ('' = the main person; kept for this page only)
+let meWho = '';
 export function gather(S, engine = E) {
     const G = engine, live = S === undefined;
     if (live) S = G.states() ?? {};
-    const has = (id) => G.reg.has(id), s = {}, x = { me: ctx().name1 ?? '' };
+    let main = ctx().name1 ?? '';
+    try { const c = G.who?.().c; if (c?.main) main = c.main; if (live && meWho && c?.others.includes(meWho)) { S = { ...S }; for (const a of G.reg.list()) if (a.personal && S._per?.[a.id]?.[meWho]) S[a.id] = S._per[a.id][meWho]; main = meWho; } else if (meWho && !c?.others.includes(meWho)) meWho = ''; } catch (e) { /* the main person */ }
+    const has = (id) => G.reg.has(id), s = {}, x = { me: main };
     const begin = (id) => { try { return G.reg.get(id)?.start?.(G.envOf(id)) ?? undefined; } catch (e) { return undefined; } };
     for (const id of ['scene', 'map', 'wallet', 'bag', 'life', 'stats', 'heart', 'bonds', 'todo']) if (has(id)) s[id] = S[id] ?? (live ? begin(id) : undefined);
     if (s.wallet && cashOf) { try { s.cash = cashOf(s.wallet, G.envOf('wallet')); } catch (e) { /* the plain count */ } }
@@ -147,7 +152,8 @@ function sMe(P, s) {
     const name = String(P.who ?? '').trim(), app = s.life ? 'life' : s.stats ? 'stats' : 'wallet';
     // neither 생활 nor 수치 is switched on: say so in one small line (bars come from those two apps)
     const hint = !s.life && !s.stats ? `<button class="mb4-ghost" data-view="app:life" title="생활 · 수치 앱을 켜면 허기 · 체력 같은 막대가 여기 보여요">${li('plus', 10)} 막대 켜기</button>` : '';
-    return `<div class="mb4-me"><button class="mb4-me-f" data-view="mascot" aria-label="마스코트 고르기" title="마스코트">${mascot(34)}</button><div class="mb4-me-t">${name ? `<button class="mb4-name" data-view="app:${app}" aria-label="${esc(name)} 상태 열기"><b>${esc(name)}</b></button>` : ''}${cash != null ? `<button class="mb4-cash" data-view="app:wallet" aria-label="가진 돈 ${fmt(cash)}">${li('coins', 12)}<span>${fmt(cash)}</span></button>` : ''}</div></div>
+    let names = ''; try { names = E ? whoBar(E, meWho) : ''; } catch (e) { names = ''; }
+    return `${names}<div class="mb4-me"><button class="mb4-me-f" data-view="mascot" aria-label="마스코트 고르기" title="마스코트">${mascot(34)}</button><div class="mb4-me-t">${name ? `<button class="mb4-name" data-view="app:${app}" aria-label="${esc(name)} 상태 열기"><b>${esc(name)}</b></button>` : ''}${cash != null ? `<button class="mb4-cash" data-view="app:wallet" aria-label="가진 돈 ${fmt(cash)}">${li('coins', 12)}<span>${fmt(cash)}</span></button>` : ''}</div></div>
         ${shown.length ? `<div class="mb4-bars">${shown.map(bar).join('')}</div>` : hint}
         ${all.length > 2 ? `<button class="mb4-ghost" data-more="me" aria-expanded="${more.has('me')}">${more.has('me') ? '접기' : `+${all.length - 2} 더 보기`}</button>` : ''}`;
 }
@@ -363,6 +369,8 @@ function onClick(e) {
     const t = e.target.closest('[data-view]');
     if (t) openFrom = t.closest('.mb4-gl') ? 'gl' : t.closest('.mb4-dk') ? 'dk' : '';
     if (t) { e.stopPropagation(); if (t.dataset.map) askMap(t.dataset.map); if (t.dataset.fname) PF.setFocus(t.dataset.fname); open(t.dataset.view); seen(t.dataset.view); return; }   // (the place line: the map opens inside where the story is)
+    const wp = e.target.closest('[data-whopick]');
+    if (wp) { e.stopPropagation(); meWho = wp.dataset.whopick; if (E) draw(E); return; }
     const m = e.target.closest('[data-more]');
     if (m) { const id = m.dataset.more; if (more.has(id)) more.delete(id); else more.add(id); if (E) draw(E); return; }
     const f = e.target.closest('[data-fold]');

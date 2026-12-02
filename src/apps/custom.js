@@ -15,6 +15,7 @@ const numOf = (f, cur, v) => { const t = String(v).trim(), m = t.match(/^([+-])\
 
 export default {
     api: 1, id: 'custom', name: '내 칸', icon: '🧩', color: '#5e60ce', cost: 'low',
+    personal: true,   // 5.0 👥 누구 상태: one for each person followed
     desc: '내가 정한 것을 따로 적게 해요(예: 명성, 마나, 수상함, 오늘의 기분). 칸을 만들 때만 읽기에 한 줄이 늘어요.',
     keys: [{ id: 'my', line: 'my: FieldName=new value   (only the fields listed in the rules; numbers as a new number or +n / -n)', when: (S, env) => asked(S, env).length > 0,
         rules: (env) => { const L = fields(env).filter((f) => f.on !== false); return L.length ? [`"my" fields — write a line only when the text clearly changes one: ${L.map((f) => `${f.en || f.name} (${f.type === 'num' ? `number ${f.min ?? 0}-${f.max ?? 100}` : 'a few words'}: ${f.what || 'as named'})`).join('; ')}.`] : []; } }],

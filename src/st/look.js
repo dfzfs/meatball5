@@ -8,7 +8,7 @@
 // Font: 온글잎 박다현체 by name (installed on the computer, or loaded by the theme), else the theme's font. The font
 // FILE is never part of this extension (its licence allows embedding, not redistribution).
 // Screen only; nothing is sent anywhere. Small on purpose (it runs at start).
-import { cfg } from './host.js';
+import { cfg, VERSION } from './host.js';
 
 // the names the font goes by (the installer's, the Korean one, the web-font ones), most likely first
 export const PDH = ["'Ownglyph PDH'", "'온글잎 박다현체'", "'Ownglyph ParkDaHyun'", "'OwnglyphParkDaHyun'", "'OngleipParkDahyeon'"];
@@ -113,7 +113,7 @@ function theme(r = document.documentElement) {
     if (x) return;   // an app's theme stands on style.css alone (theme.css is for the four built in)
     if (t !== 'clean' && !document.getElementById('mb4-theme-css')) {
         const l = Object.assign(document.createElement('link'), { id: 'mb4-theme-css', rel: 'stylesheet' });
-        try { l.href = new URL('../../theme.css?v=4.31.3', import.meta.url).href; } catch (e) { return; }
+        try { l.href = new URL(`../../theme.css?v=${VERSION}`, import.meta.url).href; } catch (e) { return; }
         document.head.append(l);
     }
 }

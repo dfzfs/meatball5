@@ -22,6 +22,7 @@ import { cleanText, fingerprint, isReply, isUserTurn, isRecord, body } from './t
 import { tailText, tailWorth } from './share.js';
 import { dayStart } from './report.js';
 import { gate, rosterRule, knownIn, onRoster, PERSON_KEYS, ROSTER_START } from './roster.js';
+import { whoOf, cast as castOf, MAX_OTHERS } from './who.js';
 
 export const STORE_V = 1;
 // Lines the reader wrote that were not kept, kept beside the record for the "how it was judged" view (small: 6 at most).
@@ -53,12 +54,19 @@ export class Engine {
         const h = this.host, st = h.store(false), cfg = h.cfg();
         const chat = h.chat();
         const { last, lastAny } = this.ends(chat);
+        // 👥 누구 상태: a personal app speaks about the main person (another character while the person directs)
+        const W = this.who(), nm = h.names(), def = this.reg.get(id);
+        const me = def?.personal && W.c.main && W.c.main !== nm.user ? { user: W.c.main, realUser: nm.user } : {};
         return {
             store: st ? ((st.apps ??= {})[id] ??= {}) : {},
             cfg: ((cfg.apps ??= {})[id] ??= {}).cfg ??= {},
             // this app's saved data for the character (or group) on screen: follows them into every chat
             card: (() => { const key = h.cardKey?.(); return key ? (((cfg.cards ??= {})[key] ??= {})[id] ??= {}) : {}; })(),
-            ...h.names(),
+            ...nm, ...me,
+            // 👥 who is followed (read-only): { mode, main, others }
+            who: { mode: W.w.mode, main: W.c.main, others: [...W.c.others] },
+            // a personal app: its state for one followed person ('' or the main person = its usual state)
+            stateOf: (name) => (this.folding ? null : this.state(id, name)),
             last,
             // 「요약 확장이랑 같이 쓰기」: a memory extension already tells the main model who people are, where things
             // stand and what day it is — apps keep recording, but leave those lines out of the note
@@ -158,18 +166,35 @@ export class Engine {
     rosterNo(name) { const st = this.host.store(true); st.roster ??= { v: 1, names: this.roster() ?? [], seed: 'hand' }; st.roster.no = [...new Set([...(st.roster.no ?? []), String(name)])].slice(-30); this._out = (this._out ?? []).filter((x) => x !== name); this.host.saveChat(); this.host.changed(); }
     rosterAdd(name) { const cur = this.roster(); if (!cur) return false; if (onRoster(cur, name)) return true; this.setRoster([...cur, name]); return true; }
 
+    // ── 👥 누구 상태 (src/core/who.js) ──
+    who() { const w = whoOf(this.host.store(false)); return { w, c: castOf(w, this.host.names().user) }; }
+    // w: { mode, people, noMe } — saved with the chat; the people followed join the roster too (or the reader never names them)
+    setWho(w) {
+        const st = this.host.store(true), clean = whoOf({ who: w });
+        st.who = { mode: clean.mode, people: clean.people.slice(0, MAX_OTHERS), noMe: clean.noMe };
+        if (this.rosterOn()) for (const n of clean.people) this.rosterAdd(n);
+        this.touch(); this.host.saveChat(); this.refresh(); this.host.changed();
+        return st.who;
+    }
+    whoFold() { const { w, c } = this.who(); return w.mode === 'me' ? null : { c, known: [...(this.roster() ?? []), ...(this._outKnown ?? [])], alias: this.aliasMap() }; }
+
     // ── ledger ──
     states() {
         const chat = this.host.chat(), st = this.host.store(false);
-        const key = `${chat.length}:${chat.length ? fingerprint(chat.at(-1)) : ''}`;
+        const key = `${chat.length}:${chat.length ? fingerprint(chat.at(-1)) : ''}:${JSON.stringify(st?.who ?? '')}`;
         if (this.cache.rev === this.rev && this.cache.key === key) return this.cache.S;
         let S = {};
         this.folding = true;
-        try { S = fold({ chat, records: st?.ev ?? {}, fixes: st?.fix ?? {}, reg: this.reg, envOf: this.envOf, allow: this.allow() }); } finally { this.folding = false; }
+        try { S = fold({ chat, records: st?.ev ?? {}, fixes: st?.fix ?? {}, reg: this.reg, envOf: this.envOf, allow: this.allow(), who: this.whoFold() }); } finally { this.folding = false; }
         this.cache = { rev: this.rev, key, S };
         return S;
     }
-    state(id) { const s = this.states()[id]; return s == null ? null : structuredClone(s); }
+    // name (optional, 👥): a followed person's state of a personal app ('' or the main person = the usual one)
+    state(id, name = '') {
+        const S = this.states();
+        const s = name && name !== this.who().c.main ? S._per?.[id]?.[name] : S[id];
+        return s == null ? null : structuredClone(s);
+    }
 
     // A correction made by hand: one line in the same form the reader writes, attached to the newest reply.
     // It is counted after that reply's own lines, and disappears with the reply if it is swiped away or deleted.
@@ -331,7 +356,7 @@ export class Engine {
         if (!this.reg.size) return { state: '', now: '', by: {}, held: [], win: [] };
         const c = this.host.cfg(), g = this.host.gen?.() ?? '';
         const side = { max: c.sideMax == null ? 1 : Math.max(0, Number(c.sideMax) || 0), win: this.side.win, held: this.side.held, again: g === 'swipe' || g === 'regenerate' };
-        return compose({ reg: this.reg, states: this.states(), envOf: this.envOf, muted: (id) => !!c?.apps?.[id]?.mute, side });
+        return compose({ reg: this.reg, states: this.states(), envOf: this.envOf, muted: (id) => !!c?.apps?.[id]?.mute, side, who: this.who().c });
     }
     // Puts the note where the next reply will see it. A slot is touched only when its text really changed,
     // so with nothing to say the outgoing prompt is never touched at all.
@@ -364,7 +389,7 @@ export class Engine {
                 const upto = job.i;
                 const states = fold({ chat: this.host.chat(), records: st.ev, fixes: st.fix ?? {}, reg: this.reg, envOf: this.envOf, allow: this.allow(), upto });
                 const turn = { text: turnText({ reply: job.reply, user: job.user }), at: job.i, read: Object.keys(st.ev).length, force: !!force };
-                const prompt = this.withBrief(buildClassifierPrompt({ reg: this.reg, states, envOf: this.envOf, reply: job.reply, user: job.user, turn, roster: this.roster(), out: this.outLang() }));
+                const prompt = this.withBrief(buildClassifierPrompt({ reg: this.reg, states, envOf: this.envOf, reply: job.reply, user: job.user, turn, roster: this.roster(), out: this.outLang(), who: this.who().c }));
                 const ks = sigOf(this.reg, states, this.envOf, turn);   // the keys really asked this time (conditional ones only when due)
                 if (!prompt) break;
                 let answer = '';
@@ -465,7 +490,7 @@ export class Engine {
                 if (!jobs.length) continue;
                 const states = fold({ chat: this.host.chat(), records: st.ev, fixes: st.fix ?? {}, reg: this.reg, envOf: this.envOf, allow: this.allow(), upto: jobs[0].i });
                 const turn = { text: turnText({ jobs }), at: jobs[0].i, read: Object.keys(st.ev).length, force: false };
-                const prompt = this.withBrief(buildClassifierPrompt({ reg: this.reg, states, envOf: this.envOf, jobs, turn, roster: this.roster(), out: this.outLang() }));
+                const prompt = this.withBrief(buildClassifierPrompt({ reg: this.reg, states, envOf: this.envOf, jobs, turn, roster: this.roster(), out: this.outLang(), who: this.who().c }));
                 const ks = sigOf(this.reg, states, this.envOf, turn);
                 if (!prompt) break;
                 let answer = '';
