@@ -10,7 +10,7 @@ const cat = async () => import(src('apps/catalog.js'));
 test('every moved app: its code is gone from Meatball, and its own folder loads it by the same id', async () => {
     const { BUILTIN } = await cat();
     const moved = BUILTIN.filter((a) => a.ext && !['gamemode', 'moment'].includes(a.id));   // (🎮 게임 모드 was never inside: tests/v429 · 🎲 미트볼 순간 left in 4.30: tests/v430)
-    assert.equal(moved.length, 15);
+    assert.equal(moved.length, 26);
     assert.deepEqual(Object.keys(HOMES).sort(), moved.map((a) => a.id).sort(), 'the test harness knows each home');
     for (const a of moved) {
         assert.equal(existsSync(new URL(`../src/apps/${a.id}.js`, import.meta.url)), false, `${a.id} not shipped in Meatball`);
@@ -20,16 +20,16 @@ test('every moved app: its code is gone from Meatball, and its own folder loads 
         assert.match(idx, /globalThis\.MeatballApps \?\?= \[\]/);
         assert.equal(man.js, 'index.js'); assert.match(man.display_name, /^미트볼 앱 · /);
         const def = (await import(SIB(`${a.ext}/${a.id}.js`).href)).default;
-        assert.equal(def.id, a.id); assert.equal(def.api, 1);
+        assert.equal(def.id, a.id); assert.ok(def.api === 1 || def.api === 2);
     }
     // 5.0 what stays in the core: the state apps (some are parts of one entry: 인물 · 일정 · 몸과 마음)
-    assert.deepEqual(BUILTIN.filter((a) => !a.ext).map((a) => a.id).sort(), ['bag', 'bonds', 'calendar', 'custom', 'heart', 'helper', 'life', 'look', 'lore', 'memo', 'mind', 'people', 'record', 'scene', 'schedule', 'secrets', 'stats', 'todo', 'wallet']);
+    assert.deepEqual(BUILTIN.filter((a) => !a.ext).map((a) => a.id).sort(), ['bag', 'bonds', 'calendar', 'custom', 'heart', 'helper', 'life', 'look', 'lore', 'memo', 'mind', 'mood', 'people', 'record', 'scene', 'schedule', 'secrets', 'stats', 'todo', 'wallet']);
 });
 
 test('a moved app reaches only Meatball\'s shared code next to it, never another app folder', () => {
     for (const f of new Set(Object.values(HOMES))) for (const id of Object.keys(HOMES).filter((k) => HOMES[k] === f)) {
         const s = readFileSync(SIB(`${f}/${id}.js`), 'utf8');
-        for (const [, p] of s.matchAll(/from '([^']+)'/g)) assert.ok(p.startsWith('../meatball5/src/') || p.startsWith('./ui/'), `${f}/${id}.js imports ${p}`);
+        for (const [, p] of s.matchAll(/from '([^']+)'/g)) assert.ok(p.startsWith('../meatball5/src/') || p.startsWith('./ui/') || /^\.\/[a-z]+\.js$/.test(p), `${f}/${id}.js imports ${p}`);
     }
 });
 

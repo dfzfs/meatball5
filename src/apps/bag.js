@@ -51,8 +51,9 @@ const FRESH = /meat|fish|milk|egg|cream|berry|berries|fruit|salad|sandwich|고�
 const SPOIL_H = 48;
 const JUMP = /\+\s*(?:\d+|\?)\s*(?:d|w|mo|y)/i;
 const hoursIn = (v) => { const t = String(v).toLowerCase(), g = (re) => { const m = t.match(re); return m ? +m[1] : 0; }; return g(/\+\s*(\d+)\s*w/) * 168 + g(/\+\s*(\d+)\s*d/) * 24 + g(/\+\s*(\d+)\s*h/) + g(/\+\s*(\d+)\s*m(?:in)?\b/) / 60; };
-// kept cold: switched on by hand, or a 🏠 거처 with power and something cold in it
-const cold = (env) => env?.cfg?.cold === true || !!env?.peek?.('home')?.cold;
+// kept cold: switched on by hand, or a 🏠 거처 with a fridge and power (heard from its own lines while adding up;
+// power starts as 🌍 says it is now)
+const cold = (S, env) => env?.cfg?.cold === true || (!!S.fridge && S.power !== false);
 const fmtKg = (n) => (n < 0.1 ? '<0.1' : String(Math.round(n * 10) / 10));
 
 export default {
@@ -68,16 +69,22 @@ export default {
         { id: 'got', line: 'got: thing kept (×2 for several; | from Name if given; (1.5kg) if the text gives its weight)' },
         { id: 'lost', line: 'lost: thing used up, eaten, given, sold, broken or taken (×2 for several)' },
     ],
-    watch: ['time'],
+    watch: ['time', 'home'],
     rules: (env) => [`got and lost are only about ${env.user || 'the user character'}'s own belongings, not money. One line per thing; a thing named again is the same thing.`],
     // a list of names (other apps read it so); counts, givers, weights and ages sit beside it
-    start: (env) => ({ items: [...(env.store.startItems ?? env.peekStore?.('wallet')?.startItems ?? [])], qty: {}, gift: {}, kg: {}, age: {}, bad: {}, clock: 0 }),
+    start: (env) => ({ items: [...(env.store.startItems ?? env.peekStore?.('wallet')?.startItems ?? [])], qty: {}, gift: {}, kg: {}, age: {}, bad: {}, clock: 0, power: (() => { try { return env.world?.('utilities')?.power !== false; } catch (e) { return true; } })() }),
     check: ({ v }) => String(v).length <= 80,
     reduce(S, { k, v }, env) {
         S.kg ??= {}; S.age ??= {}; S.bad ??= {}; S.clock ??= 0;
         if (k === 'time') {
             if (JUMP.test(String(v))) S.clock += 24 * 7; else S.clock += Math.min(hoursIn(v), 72);
-            if (!cold(env)) for (const x of S.items) { const key = x.toLowerCase(); if (S.age[key] != null && !S.bad[key] && S.clock - S.age[key] >= SPOIL_H) S.bad[key] = true; }
+            if (!cold(S, env)) for (const x of S.items) { const key = x.toLowerCase(); if (S.age[key] != null && !S.bad[key] && S.clock - S.age[key] >= SPOIL_H) S.bad[key] = true; }
+            return;
+        }
+        if (k === 'home') {
+            const t = String(v).toLowerCase();
+            if (/fridge|cooler|냉장고|아이스박스/.test(t)) S.fridge = true;
+            const p = t.match(/^(?:power|전기)\s*(on|off|들어옴|끊김)/); if (p) S.power = /on|들어옴/.test(p[1]);
             return;
         }
         if (k === 'got') {
