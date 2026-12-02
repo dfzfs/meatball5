@@ -31,6 +31,7 @@ export default {
     ],
     rules: [
         '"with" = only people physically present at the end; vague time passed = +?d, never an invented number.',
+        'A time jump the user\'s own message states («two days later», «그 뒤 이틀이 지난다», «사흘 동안») happened in this reply too: write it as time (+2d, +3d). Days spent doing something count the same.',
     ],
     start: () => ({ ...newClock(), gist: '', gists: [], chapters: [], gn: 0, near: {}, mood: '', loc: '', with: [], weather: '', trail: [] }),
     // a month or more gone in one reply, with no word in the text that says so: kept aside until the person confirms
