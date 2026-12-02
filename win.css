@@ -801,6 +801,10 @@ textarea.mb4-input { resize: vertical; min-height: 44px; }
 #mb4-win.mb4-big, #mb4-win.mb4-big.mb4-in-drawer { position: fixed; z-index: 3005; inset: 16px max(16px, calc((100vw - 1100px) / 2)); width: auto; max-width: none; height: auto; border: var(--mb-bw) solid var(--mb-ink); border-radius: var(--mb-r2); box-shadow: 4px 4px 0 var(--mb-sh), 0 20px 60px color-mix(in srgb, var(--mb-ink) 25%, transparent); }
 #mb4-win.mb4-big .mb4-body { padding-inline: clamp(12px, 3vw, 32px); }
 @media (max-width: 700px) { #mb4-win.mb4-big, #mb4-win.mb4-big.mb4-in-drawer { inset: 0; border-radius: 0; border: 0; } }
+/* 5.0.1 a theme that puts a transform on <html> (and leaves it 0 px tall) makes «fixed» measure from <html>: top + bottom
+   then give no height and the big window shrank to nothing on a phone. The height is said outright. */
+#mb4-win.mb4-big, #mb4-win.mb4-big.mb4-in-drawer { height: calc(100dvh - 32px); bottom: auto; }
+@media (max-width: 700px) { #mb4-win.mb4-big, #mb4-win.mb4-big.mb4-in-drawer { height: 100dvh; } }
 /* the body is a size container, so screens and app cards can lay themselves out by the window's own width */
 #mb4-win .mb4-body { container-type: inline-size; container-name: mb4body; }
 
