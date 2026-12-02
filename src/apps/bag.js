@@ -117,6 +117,11 @@ export default {
     widget: (S) => (S.items.length ? `<small>${esc(listOf(S, 6))}</small>` : '<small>비어 있어요</small>'),
     // the inventory grid, the same screen as the panel's 가방 window
     render(el, api) {
+        // 5.0 🔨 제작 is off but the bag fills with raw materials: say once, in one line, that it could be switched on
+        let raw = 0;
+        try { const mats = api.env.world('materials').map((m) => normName(m.name)); raw = (api.state()?.items ?? []).filter((x) => mats.includes(normName(x))).length; } catch (e) { raw = 0; }
+        const tip = raw >= 3 && !api.isOn?.('craft') && !api.cfg.noCraftTip ? `<p class="mb4-hint">🔨 재료를 모으고 있네요. 자급자족 이야기라면 <button class="mb4-btn ghost sm" data-crafttip="go">제작 켜러 가기</button> <button class="mb4-btn ghost sm" data-crafttip="no">괜찮아요</button></p>` : '';
+        if (tip) { el.innerHTML = `${tip}<div></div>`; el.querySelector('[data-crafttip="go"]').addEventListener('click', () => api.go('market')); el.querySelector('[data-crafttip="no"]').addEventListener('click', () => { api.cfg.noCraftTip = true; api.save(); api.redraw(); }); el = el.lastElementChild; }
         BAG.draw(el, { hasChat: true, on: true, state: () => api.state(), fix: (k, v) => api.fix(k, v), toast: (t) => api.toast(t), redraw: () => api.redraw(), weight: api.env.cfg?.weight !== false ? { now: load(api.state() ?? {}), max: carryMax(api.env), fmt: fmtKg } : null });
     },
 };

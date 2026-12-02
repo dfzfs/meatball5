@@ -76,3 +76,10 @@ test('미트볼 4 chat records are copied into the chat once (theirs stay)', asy
     st.ev.b = { L: [] };
     assert.equal(md.meatball4.ev.b, undefined, 'a copy');
 });
+
+test('📸 앨범\'s kept scenes come over into 📒 기록 with the chat', async () => {
+    const md = { meatball4: { v: 1, ev: {}, apps: { album: { shots: [{ text: '노을 진 부두.', cap: '첫 항해' }] } } } };
+    globalThis.SillyTavern = { getContext: () => ({ extensionSettings: {}, saveSettingsDebounced() {}, chatMetadata: md, getCurrentChatId: () => 'c2' }) };
+    const H = await import(src('st/host.js'));
+    assert.equal(H.store(false).apps.record.shots[0].cap, '첫 항해');
+});

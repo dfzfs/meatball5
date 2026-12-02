@@ -43,7 +43,15 @@ export function store(create = false) {
     const md = ctx().chatMetadata;
     if (!md || !hasChat()) return null;
     // 5.0 이어받기: a chat Meatball 4 kept records for starts from a copy of them (the old data stays as it was)
-    if (!md[KEY] && md[OLD_KEY] && typeof md[OLD_KEY] === 'object') { try { md[KEY] = { ...structuredClone(md[OLD_KEY]), from4: true }; } catch (e) { /* starts fresh */ } }
+    if (!md[KEY] && md[OLD_KEY] && typeof md[OLD_KEY] === 'object') {
+        try {
+            const c = { ...structuredClone(md[OLD_KEY]), from4: true };
+            // 🏆 앨범's kept scenes now live in 📒 기록
+            const shots = c.apps?.album?.shots;
+            if (Array.isArray(shots) && shots.length) { ((c.apps.record ??= {}).shots ??= []).push(...shots); }
+            md[KEY] = c;
+        } catch (e) { /* starts fresh */ }
+    }
     if (!md[KEY] && create) md[KEY] = { v: 1, ev: {}, apps: {} };
     return md[KEY] ?? null;
 }

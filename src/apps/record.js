@@ -83,7 +83,7 @@ export default {
     render(el, api) {
         const all = api.core.log(), chat = api.core.chat(), st = api.core.status?.() ?? { apps: [], keys: [], calls: 0, kept: 0, dropped: 0, unread: 0 };
         const tab = api.store._tab ?? 'log';
-        const tabs = `<div class="mb4-btnrow tight" style="margin-bottom:10px">${[['log', '📒 답마다'], ['check', '🩺 점검'], ['copy', '📋 보고서']].map(([id, n]) => `<button class="mb4-btn ${tab === id ? '' : 'ghost '}sm" data-act="tab" data-v="${id}">${n}</button>`).join('')}</div>`;
+        const tabs = `<div class="mb4-btnrow tight" style="margin-bottom:10px">${[['log', '📒 답마다'], ['shots', '📸 남긴 장면'], ['check', '🩺 점검'], ['copy', '📋 보고서']].map(([id, n]) => `<button class="mb4-btn ${tab === id ? '' : 'ghost '}sm" data-act="tab" data-v="${id}">${n}</button>`).join('')}</div>`;
         let body = '';
         if (tab === 'log') {
             const only = api.store._app ?? '', has = (e) => !only || api.core.chips(e).some((c) => c.app === only) || e.L.some((l) => api.core.ownerOf?.(l[0]) === only);
@@ -103,6 +103,11 @@ export default {
                 <div class="mb4-btnrow"><button class="mb4-btn ghost sm" data-act="again" data-v="${e.i}">🔄 다시 읽기</button>${e.fixed.length ? `<button class="mb4-btn ghost sm" data-act="unfix" data-v="${e.i}">손으로 고친 것 ${e.fixed.length}개 되돌리기</button>` : ''}</div>`); }).join('')}
             ${hint('다시 읽기는 AI를 1번 불러요. 최근 40개까지 보여 줘요.')}`
                 : empty('📒', only ? '이 앱이 적은 답이 없어요' : '아직 기록이 없어요', 'AI 답이 오면 여기 쌓여요'));
+        } else if (tab === 'shots') {
+            // 5.0 📸 남긴 장면 (from 🏆 앨범): the person keeps a scene by tapping; read the newest reply as it is shown
+            const sh = Array.isArray(api.store.shots) ? api.store.shots : [];
+            body = `${card('📸 지금 장면 남기기', `<input class="mb4-input" data-f="cap" maxlength="60" placeholder="제목 (안 써도 돼요)"><div class="mb4-btnrow"><button class="mb4-btn wide" data-act="shot">📸 마지막 답 남기기</button></div>`)}
+            ${sh.length ? sh.slice().reverse().map((x, n) => card(`${esc(x.cap || '남긴 장면')}${x.loc ? ` <small>📍 ${esc(x.loc)}</small>` : ''}`, `<p class="mb4-hint" style="white-space:pre-wrap">${esc(x.text)}</p><div class="mb4-btnrow"><button class="mb4-btn ghost sm" data-act="unshot" data-v="${sh.length - 1 - n}">지우기</button></div>`)).join('') : '<p class="mb4-hint">아직 남긴 장면이 없어요.</p>'}`;
         } else if (tab === 'check') {
             const L = { good: '✅', mid: '🟡', bad: '❌' };
             body = card('🩺 자가 점검', checkRows(st, all, (k) => api.core.ownerOf?.(k) ?? '').map((r) => `<div class="mb4-rec-chk"><i>${L[r.lv]}</i><span><b>${esc(r.title)}</b><small>${esc(r.sub)}</small></span></div>`).join('')) + hint('AI를 부르지 않고 지금 채팅만 살펴요.');
@@ -116,6 +121,15 @@ export default {
             only: (v) => { api.store._app = v; api.redraw(); },
             again: async (i, b) => { b.disabled = true; b.textContent = '읽는 중…'; await api.core.reread(+i); api.redraw(); },
             unfix: (i) => { api.core.unfix(+i); api.redraw(); },
+            shot: () => {
+                const t = String(api.env.recent?.(1)?.[0] ?? '').trim();
+                if (!t) { api.toast('남길 답이 없어요.'); return; }
+                const sc = api.env.peek?.('scene'), sh = (api.store.shots = Array.isArray(api.store.shots) ? api.store.shots : []);
+                sh.push({ text: t.slice(0, 900), cap: String(el.querySelector('[data-f="cap"]')?.value ?? '').trim().slice(0, 60), loc: String(sc?.loc ?? '').split('>').pop().trim(), with: (sc?.with ?? []).slice(0, 6), at: Date.now() });
+                if (sh.length > 60) sh.shift();
+                api.save(); api.redraw(); api.toast('📸 남겼어요.');
+            },
+            unshot: (n) => { api.store.shots?.splice(+n, 1); api.save(); api.redraw(); },
             yes: (v) => { const [i, n] = v.split('|').map(Number), l = all.find((e) => e.i === i)?.H?.[n]; if (l) api.core.settle?.(i, l[0], l[1], true); api.redraw(); },
             no: (v) => { const [i, n] = v.split('|').map(Number), l = all.find((e) => e.i === i)?.H?.[n]; if (l) api.core.settle?.(i, l[0], l[1], false); api.redraw(); },
             copy: async () => {
