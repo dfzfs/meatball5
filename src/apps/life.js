@@ -4,6 +4,7 @@
 // Mood, advice and the warning stages are worked out by code. A need the person switched off does not exist.
 import { cueOr } from '../core/cadence.js';
 import { withMoves } from '../core/names.js';
+import { modsIn } from '../core/traitlist.js';
 import { esc, card, bar, hint, acts } from '../ui/kit.js';
 
 // id, name, icon, drain per hour, word for the note, [low, very low] symptoms, what refills it (shown as a tip)
@@ -59,6 +60,8 @@ export default {
     start: () => ({ food: START, rest: START, clean: START, social: START, co: 0, log: [] }),
     reduce(S, { k, v, i }, env) {
         setAt(S, env, i);
+        // 5.0 🧬 특성 · 🎁 보상 (when on) may make a need run down faster or slower: { food: 1.2, … }
+        let nm = {}; try { nm = modsIn(env).needs; } catch (e) { nm = {}; }
         const sp = Number(env?.cfg?.speed) || 1;
         const mark = (t) => { (S.log ??= []).push({ t, i }); if (S.log.length > 12) S.log.shift(); };
         if (k === 'with') {
@@ -73,8 +76,8 @@ export default {
             if (JUMP.test(String(v))) for (const n of NEEDS) S[n.id] = clamp(START - n.rate * AFTER_SKIP_H * sp);
             else for (const n of NEEDS) {
                 if (n.id === 'rest' && S.sleptAt === i) continue;   // the hours passed are the sleep itself (slept came first in this reply)
-                if (n.id === 'social') S.social = clamp(S.social + (S.co > 0 ? 8 * h : -n.rate * h * sp));
-                else S[n.id] = clamp(S[n.id] - n.rate * h * sp);
+                if (n.id === 'social') S.social = clamp(S.social + (S.co > 0 ? 8 * h : -n.rate * h * sp * (nm.social ?? 1)));
+                else S[n.id] = clamp(S[n.id] - n.rate * h * sp * (nm[n.id] ?? 1));
             }
         } else if (k === 'felt') {
             if (/exhaust|worn out|drained|tired out|지쳤|지침|녹초|기진맥진|탈진/i.test(String(v).split('|')[0])) S.rest = clamp(S.rest - 25);

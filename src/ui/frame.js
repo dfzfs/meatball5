@@ -57,6 +57,8 @@ function cardCtx(def, i, m) {
         shown: cleanText(m.extra?.display_text || m.mes), marks: marksOf(body(m.mes)), env: E.envOf(def.id), state: () => E.state(def.id),
         // a change to what is kept goes on the newest reply only (like a hand correction); older cards are receipts
         fix: (k, v) => (last ? E.fix(k, v) : false),
+        // 5.0 「이미 셈함」: a card's tap — like fix, and the next reply will not count the same thing again
+        tap: (k, v) => (last ? E.envOf(def.id).tap(k, v) : false),
         ask: (prompt, max) => E.ask(prompt, max),
         save: () => { saveChat(); E.touch(); E.refresh(); later(); },
         redraw: later, toast,

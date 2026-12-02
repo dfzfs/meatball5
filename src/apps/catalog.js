@@ -109,7 +109,7 @@ export const BUNDLES = [
     { id: 'life', icon: '🏠', name: '인생 시뮬', theme: 'life', desc: '욕구 · 기분 · 기술 · 직업 · 보상으로 하루하루를 살아요', apps: ['scene', 'stats', 'life', 'mood', 'bag', 'wallet', 'skills', 'traits', 'job', 'chance', 'reward', 'home', 'todo', 'calendar'] },
     { id: 'self', icon: '🏝', name: '자급자족', theme: 'self', desc: '맨손에서 모으고 · 만들고 · 심고 · 길러요', apps: ['scene', 'life', 'mood', 'bag', 'skills', 'craft', 'home', 'reward'] },
     { id: 'apoc', icon: '🧟', name: '아포칼립스', theme: 'apoc', desc: '다치고 · 뒤지고 · 막고 · 버텨요', apps: ['scene', 'stats', 'life', 'mood', 'bag', 'loot', 'skills', 'traits', 'home', 'gear'] },
-    { id: 'rpg', icon: '⚔', name: '판타지 RPG', theme: 'rpg', desc: '레벨 · 장비 · 의뢰 · 가게', apps: ['scene', 'stats', 'mood', 'bag', 'wallet', 'market', 'skills', 'job', 'gear', 'news', 'quest'] },
+    { id: 'rpg', icon: '⚔', name: '판타지 RPG', theme: 'rpg', desc: '레벨 · 장비 · 의뢰 · 가게', set: { cfg: { job: { mode: 'adv' } }, store: { stats: { bars: [{ key: 'hp', name: 'HP', icon: '❤️', max: 100, start: 100 }, { key: 'mp', name: 'MP', icon: '🔷', max: 50, start: 50 }] } } }, apps: ['scene', 'stats', 'mood', 'bag', 'wallet', 'market', 'skills', 'job', 'gear', 'news', 'quest'] },
 ];
 export const GAME_APPS = ['skills', 'traits', 'job', 'chance', 'reward', 'gear', 'home', 'craft', 'market', 'loot', 'quest'];
 export const entryOf = (id) => { for (const s of SHELVES) for (const e of s.entries) if (e.id === id) return e; return null; };

@@ -15,6 +15,17 @@ const SYMPTOM = {
     hunger: ['stomach growling, hard to focus', 'irritable and shaky from hunger'], mood: ['quiet and sharp-tongued', 'about to break down over small things'],
     stress: ['tense, snaps easily', 'at the end of their rope'], mana: ['spells come slow', 'nothing left to cast'],
 };
+const FIGHT = /\b(?:fight|fought|attack|attacked|strike|struck|slash|stab|punch|kick|hit|wound|wounded|damage|defeat|defeated|kill|killed|slay|slew|battle|blow|bite|bit|claw|shot|cast)\b|싸우|싸움|공격|베었|찔|때렸|맞았|물렸|쓰러뜨|처치|해치웠|물리쳤|피해|상처|전투|주문을/i;
+// «took 20 damage» -> 20 · «heavy» -> 30 · «took damage» (no number) -> 10 · «knocked out» -> all but 5
+export function hurtOf(v) {
+    const t = String(v).toLowerCase();
+    if (/knocked out|passed out|기절|정신을 잃/.test(t)) return { ko: true };
+    const n = t.match(/(?:took|lost|-)\s*(\d+)\s*(?:damage|hp|피해)?|(\d+)\s*(?:damage|피해)/);
+    if (n) return { n: +(n[1] ?? n[2]) };
+    if (/heavy|badly|severe|크게|심하게|중상/.test(t)) return { n: 30 };
+    if (/took|hurt|wounded|damage|피해|다쳤|상처/.test(t)) return { n: 10 };
+    return null;
+}
 export const stageOf = (n, max) => { const p = (n / max) * 100; return p <= 25 ? 2 : p <= 50 ? 1 : 0; };
 // "sprained ankle 3d | dice -1" · "blessed 6h | dice +1" · "-sprained ankle" -> { name, hours, dice, off }
 export function tagOf(v) {
@@ -38,6 +49,8 @@ export default {
     keys: [
         { id: 'stat', line: 'stat: gauge=-15 (went down) / gauge=+10 (went up) / gauge==40 (the text states the value)' },
         { id: 'tag', line: 'tag: lasting condition of the user character + length if implied (sprained ankle 3d) / -name when it ends', quote: true },
+        // 5.0 a fight: hp goes down (a number, or a word for how bad); who was beaten is for 💼 직업 · 📜 의뢰 to count
+        { id: 'fight', line: 'fight: what happened to the user character in a fight — "defeated 3 cave rats", "took 20 damage", "took heavy damage", "used Fire Bolt (mp 4)", "was knocked out"', when: (S, env) => !env?.text || FIGHT.test(env.text) },
     ],
     watch: ['time'],
     rules: (env) => [`"stat" uses only these gauge names, for ${env.user || 'the user character'}${env.who?.others?.length ? ` (and, starting with the name and >, for ${env.who.others.join(', ')})` : ''}: ${bars(env).map((b) => b.key).join(', ')}. Change one only when the text shows a clear cause (a wound, a meal, a night's sleep, hard effort). Typical step: 5 to 25.`],
@@ -45,6 +58,13 @@ export default {
     check: ({ k, v }, env) => { if (k === 'tag') return tagOf(v).name.length > 0; const x = parse(v); return !!x && bars(env).some((b) => b.key.toLowerCase() === x.key); },
     reduce(S, { k, v, i }, env) {
         S.tags ??= [];
+        if (k === 'fight') {
+            const hp = bars(env).find((b) => /^(?:hp|health|체력)$/i.test(b.key)), x = hurtOf(v);
+            if (hp && x) { const cur = S.v[hp.key] ?? hp.max, next = x.ko ? Math.min(cur, 5) : Math.max(0, cur - x.n); S.last[hp.key] = { d: next - cur, i }; S.v[hp.key] = next; }
+            const mp = bars(env).find((b) => /^(?:mp|mana|마나)$/i.test(b.key)), m = String(v).match(/\(\s*mp\s*(\d+)\s*\)/i);
+            if (mp && m) { const cur = S.v[mp.key] ?? mp.max; S.v[mp.key] = Math.max(0, cur - +m[1]); S.last[mp.key] = { d: -m[1], i }; }
+            return;
+        }
         if (k === 'time') { const h = hoursIn(v); for (const t of S.tags) if (t.left != null) t.left -= h; S.tags = S.tags.filter((t) => t.left == null || t.left > 0); return; }
         if (k === 'tag') {
             const t = tagOf(v), key = t.name.toLowerCase();

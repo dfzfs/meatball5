@@ -44,11 +44,24 @@ export function fold({ chat = [], records = {}, fixes = {}, reg, envOf = () => (
             // 👥 the person a personal line is about (the owner decides; a personal watcher follows the same person)
             let to = '', val = v;
             if (app.personal && who) { const r = split(v, who.c, who.known ?? [], who.alias ?? {}); if (!r || (r.to && !others.includes(r.to))) continue; to = r.to; val = r.v; }
-            for (const [st, vv, env] of to ? [[stateFor(app, to), val, envFor(app.id, to)]] : [[S[app.id], val, envOf(app.id)]]) { try { app.reduce(st, { k, v: vv, q: q ?? '', i, hand: byHand }, env); } catch (e) { /* one bad line never breaks the ledger */ } }
+            // 5.0 a reduce may hand back lines for other apps (a wage for 💰, materials used up in 🎒): [[key, value], …].
+            // They are counted right here, once, for the same person; what those apps hand back is not followed further.
+            const pass = (from, out) => {
+                if (!Array.isArray(out)) return;
+                for (const [k2, v2] of out.slice(0, 12)) {
+                    const own = reg.ownerOf(k2);
+                    const hear = [own, ...reg.watchers(k2)].filter((a) => a?.reduce && a.id !== from);
+                    for (const a of hear) {
+                        const [st, env] = a.personal && to ? [stateFor(a, to), envFor(a.id, to)] : [S[a.id], envOf(a.id)];
+                        try { a.reduce(st, { k: k2, v: String(v2), q: '', i, derived: true, from, watched: a !== own }, env); } catch (e) { /* same */ }
+                    }
+                }
+            };
+            for (const [st, vv, env] of to ? [[stateFor(app, to), val, envFor(app.id, to)]] : [[S[app.id], val, envOf(app.id)]]) { try { pass(app.id, app.reduce(st, { k, v: vv, q: q ?? '', i, hand: byHand }, env)); } catch (e) { /* one bad line never breaks the ledger */ } }
             for (const w of reg.watchers(k)) {
                 // a personal watcher hears a personal owner's line for that person; anything else as written
                 const [st, vv, env] = w.personal && to ? [stateFor(w, to), val, envFor(w.id, to)] : w.personal && app.personal ? [S[w.id], val, envOf(w.id)] : [S[w.id], v, envOf(w.id)];
-                try { w.reduce(st, { k, v: vv, q: q ?? '', i, watched: true, hand: byHand }, env); } catch (e) { /* same */ }
+                try { pass(w.id, w.reduce(st, { k, v: vv, q: q ?? '', i, watched: true, hand: byHand }, env)); } catch (e) { /* same */ }
             }
         }
         if (each) { try { each(i, S); } catch (e) { /* a watcher never breaks the ledger */ } }   // the states as they stand after message i

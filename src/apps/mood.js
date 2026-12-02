@@ -5,6 +5,7 @@
 // 🧬 특성 (when on) may change which feelings stick and for how long (env.peek('traits')?.mood).
 import { cueOr } from '../core/cadence.js';
 import { esc, card, hint, acts } from '../ui/kit.js';
+import { modsIn } from '../core/traitlist.js';
 
 const JUMP = /\+\s*(?:\d+|\?)\s*(?:d|w|mo|y)/i;
 const hoursIn = (v) => { const t = String(v).toLowerCase(), g = (re) => { const m = t.match(re); return m ? +m[1] : 0; }; return g(/\+\s*(\d+)\s*w/) * 168 + g(/\+\s*(\d+)\s*d/) * 24 + g(/\+\s*(\d+)\s*h/) + g(/\+\s*(\d+)\s*m(?:in)?\b/) / 60; };
@@ -97,7 +98,7 @@ export default {
             return;
         }
         if (k !== 'felt') return;
-        const mods = env?.peek?.('traits')?.mood ?? {};
+        const mods = modsIn(env).mood;
         const p = pieceOf(v, mods);
         if (!p) return;
         // the same feeling again: it is renewed (the stronger value, the later end), never stacked twice

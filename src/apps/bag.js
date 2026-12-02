@@ -3,6 +3,7 @@
 // belongs to whichever app asks for its key). Its screen is the inventory grid of src/ui/bag.js. No model call of its own.
 import { clip } from '../core/text.js';
 import { normName } from '../core/world.js';
+import { modsIn } from '../core/traitlist.js';
 import { esc } from '../ui/kit.js';
 import * as BAG from '../ui/bag.js';
 
@@ -45,7 +46,7 @@ export const listOf = (S, n = 15) => (S?.items ?? []).slice(-n).map((x) => label
 const GUESS = { food: 0.3, wear: 0.6, gift: 0.2, etc: 0.5 };
 export const kgOf = (S, x) => { const key = x.toLowerCase(); return (S.kg?.[key] ?? GUESS[kindOf({ name: x, from: S.gift?.[key] })] ?? 0.5) * (S.qty?.[key] ?? 1); };
 export const load = (S) => Math.round((S?.items ?? []).reduce((a, x) => a + kgOf(S, x), 0) * 10) / 10;
-export const carryMax = (env) => { let n = Number(env?.cfg?.cap) || 20; try { n += Number(env?.peek?.('traits')?.carry ?? 0) + Number(env?.peek?.('gear')?.carry ?? 0); } catch (e) { /* plain */ } return Math.max(1, n); };
+export const carryMax = (env) => { let n = Number(env?.cfg?.cap) || 20; try { n += modsIn(env).carry + Number(env?.peek?.('gear')?.carry ?? 0); } catch (e) { /* plain */ } return Math.max(1, n); };
 const FRESH = /meat|fish|milk|egg|cream|berry|berries|fruit|salad|sandwich|고기|생선|우유|달걀|계란|크림|열매|딸기|과일|샐러드|샌드위치|회\b|두부|나물/i;
 const SPOIL_H = 48;
 const JUMP = /\+\s*(?:\d+|\?)\s*(?:d|w|mo|y)/i;

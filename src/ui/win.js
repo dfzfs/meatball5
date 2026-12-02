@@ -592,7 +592,11 @@ function drawMarket(body) {
             const why = await R.setApp(id, true);
             if (why === 'not-installed') far.push(id);
         }
-        const c = cfg(); c.bundle = B.id; c.bundleTheme = B.theme; saveCfg(); paint();
+        const c = cfg(); c.bundle = B.id; c.bundleTheme = B.theme;
+        // a bundle's starting settings, only where nothing was set yet (the person's own choices stay)
+        for (const [id, x] of Object.entries(B.set?.cfg ?? {})) { const a = ((c.apps ??= {})[id] ??= {}); a.cfg ??= {}; for (const [k, v] of Object.entries(x)) if (a.cfg[k] === undefined) a.cfg[k] = structuredClone(v); }
+        if (hasChat()) { const st = store(true); for (const [id, x] of Object.entries(B.set?.store ?? {})) { const a = ((st.apps ??= {})[id] ??= {}); for (const [k, v] of Object.entries(x)) if (a[k] === undefined) a[k] = structuredClone(v); } saveChat(); }
+        saveCfg(); paint(); R.engine.touch(); R.engine.refresh();
         toast(`${B.icon} ${B.name}${far.length ? ` — 아직 안 받은 앱 ${far.length}개는 위에서 받아 주세요` : ' 켰어요'}. 설정 › 🌍 세계에서 세계를 읽어 두면 이름이 맞춰져요.`);
         R.redrawFrame?.(); draw(true);
     }));
