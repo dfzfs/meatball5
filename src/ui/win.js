@@ -599,7 +599,7 @@ function drawMarket(body) {
         for (const [id, x] of Object.entries(B.set?.cfg ?? {})) { const a = ((c.apps ??= {})[id] ??= {}); a.cfg ??= {}; for (const [k, v] of Object.entries(x)) a.cfg[k] = structuredClone(v); }
         if (hasChat()) { const st = store(true); for (const [id, x] of Object.entries(B.set?.store ?? {})) { const a = ((st.apps ??= {})[id] ??= {}); for (const [k, v] of Object.entries(x)) if (a[k] === undefined) a[k] = structuredClone(v); } saveChat(); }
         saveCfg(); paint(); R.engine.touch(); R.engine.refresh();
-        toast(`${B.icon} ${B.name}${far.length ? ` — 아직 안 받은 앱 ${far.length}개는 위에서 받아 주세요` : ' 켰어요'}. 설정 › 🌍 세계에서 세계를 읽어 두면 이름이 맞춰져요.`);
+        toast(`${B.icon} ${B.name}${far.length ? ` — 아직 안 받은 앱 ${far.length}개는 위에서 받아 주세요` : ' 켰어요'}.${B.apps.some((id) => GAME_APPS.includes(id)) ? ' 설정 › 🌍 세계에서 세계를 읽어 두면 이름이 맞춰져요.' : ' 상대 상태도 세려면 설정 › 👥 인물 › 누구 상태에서 「여럿」을 골라요.'}`);
         R.redrawFrame?.(); draw(true);
     }));
     body.querySelector('[data-pack]')?.addEventListener('click', (e) => { setConpack(e.currentTarget.dataset.on === '1'); draw(true); });

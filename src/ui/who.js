@@ -23,13 +23,15 @@ export function whoCard(E, kit) {
     const chips = ppl.length
         ? `<div class="mb4-chips">${ppl.map((n) => `<button class="mb4-chipbtn${picked.has(n) ? ' on' : ''}" data-whoname="${esc(n)}" aria-pressed="${picked.has(n)}">${esc(n)}</button>`).join('')}</div>`
         : kit.hint('아직 고를 사람이 없어요. 이야기에 사람이 나오거나 📌 고정 명단에 넣으면 여기 떠요.');
+    // a name not in the list yet (a new chat, or a card whose name is not the person's): type it in
+    const add = `<div class="mb4-row" style="display:flex;gap:6px;margin-top:6px"><input class="text_pole" data-whoadd placeholder="이름 직접 적기" style="flex:1;min-width:0"><button class="mb4-btn ghost" data-whoaddgo>넣기</button></div>`;
     const help = {
         me: `가방 · 지갑 · 몸과 마음 같은 내 상태는 ${esc(user)} 것만 세요.`,
         one: `${esc(user)} 대신 고른 한 사람의 상태를 세요. 내가 디렉터일 때 좋아요.`,
         many: `${esc(user)}와 고른 사람(${MAX_OTHERS}명까지)이 상태를 따로 가져요. 이름을 누르면 그 사람 것이 보여요.`,
     }[w.mode];
     return kit.card('👥 누구 상태', `<div class="mb4-seg">${seg}</div>
-        ${w.mode === 'me' ? '' : `<label class="mb4-label">${w.mode === 'one' ? '누구 대신' : `같이 셀 사람 (${MAX_OTHERS}명까지)`}</label>${chips}`}
+        ${w.mode === 'me' ? '' : `<label class="mb4-label">${w.mode === 'one' ? '누구 대신' : `같이 셀 사람 (${MAX_OTHERS}명까지)`}</label>${chips}${add}`}
         ${w.mode === 'many' ? `<label class="mb4-switch"><input type="checkbox" data-whonome ${w.noMe ? 'checked' : ''}><span>나는 빼기</span></label>` : ''}
         ${kit.hint(`${help} 채팅마다 따로 정해요.`)}`);
 }
@@ -50,6 +52,14 @@ export function wireWho(el, E, done = () => {}) {
         let people = list.includes(n) ? list.filter((x) => x !== n) : mode === 'one' ? [n] : [...list, n].slice(-MAX_OTHERS);
         set({ mode, people, noMe: !!raw.noMe });
     }));
+    const addName = () => {
+        const box = el.querySelector('[data-whoadd]'), n = String(box?.value ?? '').trim().replace(/[>|:]/g, '').slice(0, 30);
+        if (!n || n === E.host.names().user) return;
+        const raw = E.host.store(true).who ?? {}, mode = raw.mode === 'one' ? 'one' : 'many', list = Array.isArray(raw.people) ? raw.people.filter((x) => x && x !== n) : [];
+        set({ mode, people: mode === 'one' ? [n] : [...list, n].slice(-MAX_OTHERS), noMe: !!raw.noMe });
+    };
+    el.querySelector('[data-whoaddgo]')?.addEventListener('click', addName);
+    el.querySelector('[data-whoadd]')?.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addName(); } });
     el.querySelector('[data-whonome]')?.addEventListener('change', (e) => { const w = cur(); set({ ...w, noMe: e.target.checked }); });
 }
 

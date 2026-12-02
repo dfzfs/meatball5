@@ -111,6 +111,28 @@ test('설정 › 인물: pick 여럿, then a name — it is saved with the chat 
     W.close();
 });
 
+test('설정 › 인물: a name not offered yet can be typed in (여럿 adds, 한 사람 replaces)', async () => {
+    const d = stage(); const { t, R } = await world();
+    const W = await import(src('ui/win.js'));
+    await W.open(R, 'set:people'); await wait();
+    let root = d.getElementById('mb4-win');
+    root.querySelector('[data-whomode="many"]').click(); await wait();
+    root = d.getElementById('mb4-win');
+    root.querySelector('[data-whoadd]').value = '  보리 ';
+    root.querySelector('[data-whoaddgo]').click(); await wait();
+    assert.deepEqual(t.md.who.people, ['보리']);
+    root = d.getElementById('mb4-win');
+    root.querySelector('[data-whomode="one"]').click(); await wait();
+    root = d.getElementById('mb4-win');
+    root.querySelector('[data-whoadd]').value = '하루';
+    root.querySelector('[data-whoaddgo]').click(); await wait();
+    assert.deepEqual(t.md.who.people, ['보리'], 'my own name is not taken');
+    root.querySelector('[data-whoadd]').value = '솔';
+    root.querySelector('[data-whoadd]').dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: 'Enter' })); await wait();
+    assert.equal(t.md.who.mode, 'one'); assert.deepEqual(t.md.who.people, ['솔']);
+    W.close();
+});
+
 test('a personal app\'s window: a name row on top; tapping a name shows that person\'s things', async () => {
     const d = stage(); const { t, R } = await world();
     t.E.setWho({ mode: 'many', people: ['달래'] });
