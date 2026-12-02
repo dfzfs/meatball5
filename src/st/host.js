@@ -11,6 +11,8 @@ const DEFAULTS = { v: 1, on: true, asked: false, paused: false, profile: '', hud
 export const PANEL = { open: false, mode: 'over', layout: 'panel', show: true, sec: {} };
 export function cfg() {
     const es = ctx().extensionSettings;
+    // 5.0 이어받기: the first start after 미트볼 4 starts from a copy of its settings (its own stay as they were)
+    if (!es[KEY] && es[OLD_KEY] && typeof es[OLD_KEY] === 'object') { try { es[KEY] = carry4(structuredClone(es[OLD_KEY])); } catch (e) { /* starts fresh */ } }
     const fresh = !es[KEY];
     const s = (es[KEY] ??= structuredClone(DEFAULTS));
     // 4.19: one look that follows the SillyTavern theme; an old 「겉모습」 value (cozy · theme) stays in the file but is not read
@@ -21,6 +23,16 @@ export function cfg() {
     for (const [k, v] of Object.entries(PANEL)) if (s.panel[k] === undefined) s.panel[k] = structuredClone(v);
     if (s.side !== 'left' && s.side !== 'right') s.side = 'right';
     for (const [k, v] of Object.entries(DEFAULTS)) if (s[k] === undefined) s[k] = structuredClone(v);
+    return s;
+}
+// 미트볼 4 settings -> 5: apps that were folded into others, or taken apart, keep the person's switch where it went
+export function carry4(s) {
+    const apps = s.apps ?? {}, on = (id) => apps[id]?.on === true;
+    if (on('album')) { (apps.record ??= {}).on = true; }   // 🏆 앨범's kept scenes live in 📒 기록 now (its achievements in 🎁 보상)
+    if (on('gamemode')) { (apps.mood ??= {}).on = true; }  // 게임 모드 was taken apart: its feelings are 🫧 무들렛 (the game apps are picked again)
+    delete apps.album; delete apps.gamemode; delete s.momentGot;
+    if (['survive', 'farm', 'island'].includes(s.panel?.theme)) delete s.panel.theme;
+    s.apps = apps; s.from4 = true;
     return s;
 }
 export const saveCfg = () => { try { ctx().saveSettingsDebounced(); } catch (e) { /* saved on the next change */ } };

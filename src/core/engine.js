@@ -23,6 +23,7 @@ import { tailText, tailWorth } from './share.js';
 import { dayStart } from './report.js';
 import { gate, rosterRule, knownIn, onRoster, PERSON_KEYS, ROSTER_START } from './roster.js';
 import { whoOf, cast as castOf, MAX_OTHERS } from './who.js';
+import { worldOf, isRead, nameRule, wanted } from './world.js';
 
 export const STORE_V = 1;
 // Lines the reader wrote that were not kept, kept beside the record for the "how it was judged" view (small: 6 at most).
@@ -65,6 +66,9 @@ export class Engine {
             ...nm, ...me,
             // 👥 who is followed (read-only): { mode, main, others }
             who: { mode: W.w.mode, main: W.c.main, others: [...W.c.others] },
+            // 🌍 this chat's world lists (read once by a tap; until then the plain ones): world('foes'), worldRead('foes')
+            world: (s) => structuredClone(worldOf(st, s)),
+            worldRead: (s) => isRead(st, s),
             // a personal app: its state for one followed person ('' or the main person = its usual state)
             stateOf: (name) => (this.folding ? null : this.state(id, name)),
             last,
@@ -177,6 +181,11 @@ export class Engine {
         return st.who;
     }
     whoFold() { const { w, c } = this.who(); return w.mode === 'me' ? null : { c, known: [...(this.roster() ?? []), ...(this._outKnown ?? [])], alias: this.aliasMap() }; }
+
+    // ── 🌍 세계 읽기 (src/core/world.js) ──
+    worldWanted() { return wanted(this.reg.list()); }
+    // the reader is told this world's names for the parts the switched-on apps use ('' until something was read)
+    worldRule() { try { return nameRule(this.host.store(false), this.worldWanted()); } catch (e) { return ''; } }
 
     // ── ledger ──
     states() {
@@ -389,7 +398,7 @@ export class Engine {
                 const upto = job.i;
                 const states = fold({ chat: this.host.chat(), records: st.ev, fixes: st.fix ?? {}, reg: this.reg, envOf: this.envOf, allow: this.allow(), upto });
                 const turn = { text: turnText({ reply: job.reply, user: job.user }), at: job.i, read: Object.keys(st.ev).length, force: !!force };
-                const prompt = this.withBrief(buildClassifierPrompt({ reg: this.reg, states, envOf: this.envOf, reply: job.reply, user: job.user, turn, roster: this.roster(), out: this.outLang(), who: this.who().c }));
+                const prompt = this.withBrief(buildClassifierPrompt({ reg: this.reg, states, envOf: this.envOf, reply: job.reply, user: job.user, turn, roster: this.roster(), out: this.outLang(), who: this.who().c, worldRule: this.worldRule() }));
                 const ks = sigOf(this.reg, states, this.envOf, turn);   // the keys really asked this time (conditional ones only when due)
                 if (!prompt) break;
                 let answer = '';
@@ -490,7 +499,7 @@ export class Engine {
                 if (!jobs.length) continue;
                 const states = fold({ chat: this.host.chat(), records: st.ev, fixes: st.fix ?? {}, reg: this.reg, envOf: this.envOf, allow: this.allow(), upto: jobs[0].i });
                 const turn = { text: turnText({ jobs }), at: jobs[0].i, read: Object.keys(st.ev).length, force: false };
-                const prompt = this.withBrief(buildClassifierPrompt({ reg: this.reg, states, envOf: this.envOf, jobs, turn, roster: this.roster(), out: this.outLang(), who: this.who().c }));
+                const prompt = this.withBrief(buildClassifierPrompt({ reg: this.reg, states, envOf: this.envOf, jobs, turn, roster: this.roster(), out: this.outLang(), who: this.who().c, worldRule: this.worldRule() }));
                 const ks = sigOf(this.reg, states, this.envOf, turn);
                 if (!prompt) break;
                 let answer = '';

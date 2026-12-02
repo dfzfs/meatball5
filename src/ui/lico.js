@@ -202,6 +202,13 @@ const P = {
     'building': '<path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M12 6h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/><path d="M8 6h.01"/><path d="M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/><path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2Z"/>',
     'motorbike': '<path d="m18 14-1-3"/><path d="m3 9 6 2a2 2 0 0 1 2-2h2a2 2 0 0 1 1.99 1.81"/><path d="M8 17h3a1 1 0 0 0 1-1 6 6 0 0 1 6-6 1 1 0 0 0 1-1v-.75A5 5 0 0 0 17 5"/><path d="M16 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M2 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/>',
     'stairs-arrow-up-right': '<path d="M2 21h4a1 1 0 0 0 1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 0 1-1v-3a1 1 0 0 1 1-1h3a1 1 0 0 0 1-1V7a1 1 0 0 1 1-1h4"/><path d="M5 3h4v4"/><path d="M9 3 3 9"/>',
+    'heart-pulse': '<path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/>',
+    'dna': '<path d="m10 16 1.5 1.5"/><path d="m14 8-1.5-1.5"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/><path d="m16.5 10.5 1 1"/><path d="m17 6-2.891-2.891"/><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="m20 9 .891.891"/><path d="M3.109 14.109 4 15"/><path d="m6.5 12.5 1 1"/><path d="m7 18 2.891 2.891"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/>',
+    'briefcase': '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><path d="M4 6h16a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2Z"/>',
+    'ticket': '<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/>',
+    'sword': '<path d="m11 19-6-6"/><path d="m5 21-2-2"/><path d="m8 16-4 4"/><path d="M9.5 17.5 20.414 6.586A2 2 0 0021 5.172V3h-2.172a2 2 0 00-1.414.586L6.5 14.5"/>',
+    'shopping-cart': '<path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/><path d="M16 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M6 20a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/>',
+    'scroll': '<path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
 };
 export const STROKE = 1.7;
 export const has = (name) => Object.hasOwn(P, name);
@@ -214,7 +221,9 @@ export const APP_LI = {
     director: 'clapperboard', echo: 'repeat', fate: 'sparkles', fortune: 'wand-sparkles', group: 'users-round', guard: 'shield', heart: 'heart',
     helper: 'cat', hypno: 'eye-off', life: 'utensils', look: 'shirt', lore: 'scroll-text', map: 'map', memo: 'notebook-pen', mind: 'brain',
     music: 'music', news: 'newspaper', people: 'users', record: 'notebook', scene: 'compass', schedule: 'calendar-clock', secrets: 'lock',
-    stats: 'activity', todo: 'pin', touch: 'hand', twist: 'shuffle', wallet: 'wallet', bag: 'backpack', gamemode: 'gamepad-2', moment: 'dice-5',
+    stats: 'activity', todo: 'pin', touch: 'hand', twist: 'shuffle', wallet: 'wallet', bag: 'backpack', moment: 'dice-5',
+    // 5.0
+    mood: 'heart-pulse', skills: 'star', traits: 'dna', job: 'briefcase', chance: 'ticket', reward: 'gift', gear: 'sword', home: 'house', craft: 'hammer', market: 'shopping-cart', loot: 'flashlight', quest: 'scroll',
 };
 // item pictures (src/ui/ico.js itemId) -> line icons
 export const ITEM_LI = {

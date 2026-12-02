@@ -3,6 +3,7 @@
 // only the text can tell (ate · slept · washed) are asked only in replies where a cue word for them appears.
 // Mood, advice and the warning stages are worked out by code. A need the person switched off does not exist.
 import { cueOr } from '../core/cadence.js';
+import { withMoves } from '../core/names.js';
 import { esc, card, bar, hint, acts } from '../ui/kit.js';
 
 // id, name, icon, drain per hour, word for the note, [low, very low] symptoms, what refills it (shown as a tip)
@@ -53,7 +54,7 @@ export default {
         { id: 'slept', line: 'slept: how long (7h) or "nap"', when: (S, env) => on(env, 'rest') && cueOr(CUE.slept)(S, env) },
         { id: 'washed', line: 'washed: bath, shower or a proper wash', when: (S, env) => on(env, 'clean') && cueOr(CUE.washed)(S, env) },
     ],
-    watch: ['time', 'with'],
+    watch: ['time', 'with', 'felt'],   // (felt: 🫧 무들렛's line — «exhausted» takes sleep away too)
     rules: (env) => [`ate, slept and washed are only about ${env.user || 'the user character'}${env.who?.others?.length ? ` (or, starting with the name and >, ${env.who.others.join(', ')})` : ''}, and only when it really happened in the text (not planned, offered or refused).`],
     start: () => ({ food: START, rest: START, clean: START, social: START, co: 0, log: [] }),
     reduce(S, { k, v, i }, env) {
@@ -75,6 +76,8 @@ export default {
                 if (n.id === 'social') S.social = clamp(S.social + (S.co > 0 ? 8 * h : -n.rate * h * sp));
                 else S[n.id] = clamp(S[n.id] - n.rate * h * sp);
             }
+        } else if (k === 'felt') {
+            if (/exhaust|worn out|drained|tired out|지쳤|지침|녹초|기진맥진|탈진/i.test(String(v).split('|')[0])) S.rest = clamp(S.rest - 25);
         } else if (k === 'ate') { S.food = clamp(S.food + (/snack|bite|간식/i.test(v) ? 25 : /feast|잔치|배불리/i.test(v) ? 100 : 55)); mark('🍞'); }
         else if (k === 'slept') { S.sleptAt = i; const h = hoursIn(`+${String(v).replace(/^\+/, '')}`); S.rest = /nap|낮잠/i.test(v) ? clamp(S.rest + 30) : h && h < 5 ? clamp(S.rest + h * 14) : 100; mark('😴'); }
         else if (k === 'washed') { S.clean = 100; mark('🫧'); }

@@ -4,13 +4,14 @@
 // (Until 4.20 this was «the phone»; every screen the phone had is here, the phone's shell is gone.)
 import { ctx, cfg, saveCfg, store, saveChat, hasChat, profiles, names, toast, VERSION, KEY } from '../st/host.js';
 import { whoCard, wireWho, whoBar, wireWhoBar } from './who.js';
-import { BUILTIN, PRESETS, COST, SHELVES, SHARED, entryOf, homeOf } from '../apps/catalog.js';
+import { worldCard, wireWorld } from './world.js';
+import { BUILTIN, PRESETS, COST, SHELVES, SHARED, entryOf, homeOf, BUNDLES } from '../apps/catalog.js';
 import { suggest } from '../core/suggest.js';
 import * as HG from '../core/home.js';
 import { esc } from '../core/text.js';
 import { removeRecords, countRecords } from '../core/share.js';
 import * as kit from './kit.js';
-import { paint, FONTS, fontMode, allThemes } from '../st/look.js';
+import { paint, FONTS, fontMode, allThemes, themeNow } from '../st/look.js';
 import { fresh as mapFresh } from './mapfocus.js';
 import { li, APP_LI } from './lico.js';
 import { swap as swapEmoji } from './deemoji.js';
@@ -529,8 +530,9 @@ function drawPset(body) {
             <label class="mb4-label">접힌 줄</label>${seg('railk', [['lab', '아이콘 + 이름'], ['icon', '아이콘만']], P.rail === 'icon' ? 'icon' : 'lab')}
             <label class="mb4-label">간격</label>${seg('dense', [['0', '보통'], ['1', '촘촘하게']], P.dense === true ? '1' : '0')}
             <label class="mb4-label">빈 카드</label>${seg('quiet', [['line', '한 줄로'], ['hide', '숨기기']], P.quiet === 'hide' ? 'hide' : 'line')}</section>`}
-        <section class="mb4-card"><h5 class="mb4-card-h">${li('palette', 13)} 테마</h5>${seg('theme', allThemes(), allThemes().some(([k]) => k === P.theme) ? P.theme : 'clean')}
-            ${kit.hint('깔끔: 지금 모양 · 사탕: 비치는 유리 · 게임형: 픽셀 테두리와 쨍한 색 · 미니멀: 테두리 없이 정보는 적게. 색은 실리태번 테마를 따라가요.')}</section>
+        <section class="mb4-card"><h5 class="mb4-card-h">${li('palette', 13)} 테마</h5>${seg('theme', allThemes(), themeNow(cfg()))}
+            ${kit.hint('깔끔: 지금 모양 · 사탕: 비치는 유리 · 게임형: 픽셀 테두리와 쨍한 색 · 미니멀: 테두리 없이 정보는 적게. 색은 실리태번 테마를 따라가요.')}
+            ${P.themeSet && cfg().bundleTheme ? '<button class="mb4-btn ghost wide" data-theme-bundle>🎮 게임 묶음 테마 따르기</button>' : ''}</section>
         <section class="mb4-card"><h5 class="mb4-card-h">${li('type', 13)} 글자 크기</h5>${seg('fs', DK.FS, DK.fsOf(P))}
             ${kit.hint('미트볼의 패널 · 창 · 카드 글자가 모두 함께 바뀌어요.')}</section>
         <button class="mb4-btn ghost wide" data-preset-reset>처음 모양으로 되돌리기</button>`;
@@ -542,7 +544,8 @@ function drawPset(body) {
     body.querySelectorAll('[data-gl]').forEach((b) => b.addEventListener('click', () => done(DK.toggleGlance(P0(), b.dataset.gl, on))));
     body.querySelectorAll('[data-flip]').forEach((b) => b.addEventListener('click', () => done({ ...P0(), flip: b.dataset.flip === '1' })));
     body.querySelectorAll('[data-wsize]').forEach((b) => b.addEventListener('click', () => done({ ...P0(), win: b.dataset.wsize })));
-    body.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => { const np = { ...P0() }; if (b.dataset.theme === 'clean') delete np.theme; else np.theme = b.dataset.theme; done(np); }));
+    body.querySelector('[data-theme-bundle]')?.addEventListener('click', () => { const np = { ...P0() }; delete np.theme; delete np.themeSet; done(np); });
+    body.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => { const np = { ...P0(), themeSet: true }; if (b.dataset.theme === 'clean') delete np.theme; else np.theme = b.dataset.theme; done(np); }));
     body.querySelectorAll('[data-fs]').forEach((b) => b.addEventListener('click', () => done({ ...P0(), fs: +b.dataset.fs })));
     body.querySelectorAll('[data-quiet]').forEach((b) => b.addEventListener('click', () => done({ ...P0(), quiet: b.dataset.quiet })));
     body.querySelectorAll('[data-railk]').forEach((b) => b.addEventListener('click', () => { const np = { ...P0() }; if (b.dataset.railk === 'icon') np.rail = 'icon'; else delete np.rail; done(np); }));
@@ -573,11 +576,26 @@ function drawMarket(body) {
         <p class="mb4-lead">켠 앱만 홈에 생기고 일해요. 끄면 패널에서 사라지고 AI에 아무것도 보내지 않아요. 적어 둔 내용은 남아 있어서, 다시 켜면 이어져요.<br>「내려받는 앱」은 미트볼에 들어 있지 않아요. 내려받아야 컴퓨터에 깔려요.</p>
         ${miss.length ? `<div class="mb4-card mb4-catch"><b>📦 켜 두었는데 아직 안 받은 앱 ${miss.length}개</b><small>${miss.map((a) => `${a.icon} ${esc(a.name)}`).join(' · ')}</small><small>4.28부터 따로 내려받는 앱이 됐어요. 적어 둔 내용은 그대로예요.</small><div class="mb4-btnrow"><button class="mb4-btn" data-fetch-all="${esc(missFolders.join(','))}">한 번에 내려받기</button></div></div>` : ''}
         <div class="mb4-legend">${badge('zero')}AI를 더 안 불러요 ${badge('low')}답마다 조금 써요 ${badge('tap')}</div>
+        <h5 class="mb4-sec">🎮 게임처럼 켜기 <small>앱 묶음 · 켠 뒤 하나씩 끄고 켜도 돼요</small></h5><div class="mb4-list">${BUNDLES.map((b) => { const all = b.apps.every((id) => R.isOn(id)); return `<div class="mb4-item${all ? ' on' : ''}"><span class="mb4-ico" aria-hidden="true">${b.icon}</span><div class="mb4-item-t"><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div><button class="mb4-get${all ? ' on' : ''}" data-bundle="${b.id}">${all ? '켜짐' : '켜기'}</button></div>`; }).join('')}</div>
         <h5 class="mb4-sec">🎁 꾸미기 팩 <small>AI와 상관없어요</small></h5><div class="mb4-list">${packItem()}</div>
         ${SHELVES.map((g) => `<h5 class="mb4-sec">${g.icon} ${g.name} <small>${g.hint}</small></h5><div class="mb4-list">${g.entries.flatMap((e) => e.apps).map((id) => item(meta(id), R.isOn(id), false)).join('')}</div>`).join('')}
         <h5 class="mb4-sec">🧩 따로 깐 앱</h5>
         ${ext.length ? `<div class="mb4-list">${ext.map((a) => item(a, R.isOn(a.id), true)).join('')}</div>` : kit.hint('아직 없어요. 따로 만든 앱을 실리태번 확장으로 설치하면 여기 나타나요.')}
         <button class="mb4-btn ghost wide" data-go="ask">처음 질문으로 한 번에 고르기</button>`;
+    body.querySelectorAll('[data-bundle]').forEach((b) => b.addEventListener('click', async () => {
+        const B = BUNDLES.find((x) => x.id === b.dataset.bundle);
+        if (!B) return;
+        b.disabled = true;
+        const far = [];
+        for (const id of B.apps) {
+            if (!meta(id) || R.isOn(id)) continue;
+            const why = await R.setApp(id, true);
+            if (why === 'not-installed') far.push(id);
+        }
+        const c = cfg(); c.bundle = B.id; c.bundleTheme = B.theme; saveCfg(); paint();
+        toast(`${B.icon} ${B.name}${far.length ? ` — 아직 안 받은 앱 ${far.length}개는 위에서 받아 주세요` : ' 켰어요'}. 설정 › 🌍 세계에서 세계를 읽어 두면 이름이 맞춰져요.`);
+        R.redrawFrame?.(); draw(true);
+    }));
     body.querySelector('[data-pack]')?.addEventListener('click', (e) => { setConpack(e.currentTarget.dataset.on === '1'); draw(true); });
     body.querySelectorAll('[data-app]').forEach((b) => b.addEventListener('click', async () => {
         b.disabled = true;
@@ -890,10 +908,11 @@ function drawSet(body) {
         <details class="mb4-card"><summary>🔍 마지막으로 답을 읽은 내용</summary>
             <pre class="mb4-pre">${esc(s.lastAnswer || '(아직 없어요)')}</pre>
             ${s.lastDropped.length ? kit.hint(`버린 줄: ${s.lastDropped.map((d) => `${d.raw} (${d.why})`).join(' · ')}`) : ''}</details>`,
+        world: `        ${worldCard(E, kit)}`,
         tr: `        ${trCard()}`,
         more: `        ${doctorCard()}`,
     };
-    const TABS = [['basic', '⏯ 기본'], ['look', '🎨 화면'], ['people', '👥 인물'], ['ai', '🤖 읽는 AI'], ['tr', '🌐 번역'], ['more', '🩺 점검'] ];
+    const TABS = [['basic', '⏯ 기본'], ['look', '🎨 화면'], ['people', '👥 인물'], ['world', '🌍 세계'], ['ai', '🤖 읽는 AI'], ['tr', '🌐 번역'], ['more', '🩺 점검'] ];
     if (!SEC[setTab]) setTab = 'basic';
     body.innerHTML = `<div class="mb4-settabs" role="tablist">${TABS.map(([k, t]) => `<button role="tab" class="mb4-chipbtn${k === setTab ? ' on' : ''}" aria-selected="${k === setTab}" data-settab="${k}">${t}</button>`).join('')}</div>${SEC[setTab]}`;
     body.querySelectorAll('[data-settab]').forEach((b) => b.addEventListener('click', () => { setTab = b.dataset.settab; draw(); }));
@@ -938,6 +957,7 @@ function drawSet(body) {
     wireTrCard(body);
     wireDoctor(body);
     wireWho(body, E, () => { E.touch(); E.refresh(); R.redrawFrame(); draw(true); });
+    wireWorld(body, E, () => { R.redrawFrame(); draw(true); });
     const download = (name, data) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
     const stamp = () => new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
     body.querySelectorAll('[data-bak]').forEach((b) => b.addEventListener('click', () => {

@@ -14,7 +14,7 @@ test('the shop window lists every app on a shelf', async () => {
     const { BUILTIN, SHELVES } = await import(src('apps/catalog.js'));
     const onShelf = new Set(SHELVES.flatMap((s) => s.entries.flatMap((e) => e.apps)));
     for (const a of BUILTIN) assert.ok(onShelf.has(a.id), `${a.id} is on no shelf`);
-    assert.ok(SHELVES.some((s) => s.entries.some((e) => e.id === 'news' && e.apps.length === 1)), '📰 news has its own place');
+    assert.ok(SHELVES.some((s) => s.entries.some((e) => e.id === 'news' && e.apps[0] === 'news')), '📰 news has its own place (📜 의뢰 beside it)');
 });
 
 test('every app screen draws, empty and with a few replies recorded', async () => {

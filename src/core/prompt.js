@@ -41,7 +41,7 @@ export const askedKeys = (reg, states = {}, envOf = () => ({}), turn = null) => 
 // Rules that travel with their key (technique 3): sent only in turns where that key is asked.
 export function keyRules(k, env) { try { const r = typeof k.rules === 'function' ? k.rules(env) : k.rules; return (r ?? []).map(String).filter(Boolean); } catch (e) { return []; } }
 export const turnText = ({ reply = '', user = '', jobs = null }) => (Array.isArray(jobs) && jobs.length ? jobs.map((j) => [j.user, j.reply].filter(Boolean).join('\n')).join('\n') : [user, reply].filter(Boolean).join('\n'));
-export function buildClassifierPrompt({ reg, states = {}, envOf = () => ({}), reply = '', user = '', jobs = null, turn = null, roster = null, out = null, who = null }) {
+export function buildClassifierPrompt({ reg, states = {}, envOf = () => ({}), reply = '', user = '', jobs = null, turn = null, roster = null, out = null, who = null, worldRule = '' }) {
     const keys = askedKeys(reg, states, envOf, turn);
     if (!keys.length) return '';
     const state = [], rules = [...BASE_RULES];
@@ -56,6 +56,8 @@ export function buildClassifierPrompt({ reg, states = {}, envOf = () => ({}), re
     for (const k of [...keys.filter((x) => typeof x.when !== 'function'), ...keys.filter((x) => typeof x.when === 'function')]) for (const r of keyRules(k, envOf(k.app))) if (!rules.includes(r)) rules.push(r);
     // 📌 고정 명단: the reader is told once whom to track (instead of the list of known people), so nobody else costs a line
     if (Array.isArray(roster) && keys.some((k) => PERSON_KEYS.has(k.id))) { let user = ''; try { user = envOf(keys[0].app)?.user ?? ''; } catch (e) { user = ''; } rules.push(rosterRule(roster, user)); }
+    // 🌍 this world's own names (only once something was read for the parts the apps use)
+    if (worldRule) rules.push(worldRule);
     // 👥 누구 상태: whose lines the personal keys are
     if (who) {
         const pk = keys.filter((k) => reg.get(k.app)?.personal).map((k) => k.id);

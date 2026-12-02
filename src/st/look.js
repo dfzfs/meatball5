@@ -93,20 +93,28 @@ export function paint() {
 export const THEMES = [['clean', '깔끔'], ['candy', '사탕'], ['game', '게임형'], ['min', '미니멀']];
 // 4.29 an app may bring themes of its own (its definition's `themes`): listed while the app is on. Their CSS goes in one
 // <style> each, scoped by the same class on <html> (mb4-th-<id>), and leaves with the app.
-const EXTRA = new Map();   // id -> { name, css, app }
+const EXTRA = new Map();   // id -> { name, css, apps: Set } (several game apps may bring the same theme; it stays while one is on)
 export const allThemes = () => [...THEMES, ...[...EXTRA.entries()].map(([k, t]) => [k, t.name])];
 export function addThemes(app, list = []) {
-    for (const t of list) { EXTRA.set(t.id, { name: t.name, css: t.css, app }); }
+    for (const t of list) { const x = EXTRA.get(t.id); if (x) x.apps.add(app); else EXTRA.set(t.id, { name: t.name, css: t.css, apps: new Set([app]) }); }
     if (document?.documentElement) theme();
 }
 export function dropThemes(app) {
-    for (const [k, t] of [...EXTRA]) if (t.app === app) { EXTRA.delete(k); document.getElementById(`mb4-theme-x-${k}`)?.remove(); document.documentElement?.classList.remove(`mb4-th-${k}`); }
+    for (const [k, t] of [...EXTRA]) if (t.apps.delete(app) && !t.apps.size) { EXTRA.delete(k); document.getElementById(`mb4-theme-x-${k}`)?.remove(); document.documentElement?.classList.remove(`mb4-th-${k}`); }
     if (document?.documentElement) theme();
 }
 // 🎮 게임 모드 0.5 themes that became others in 0.6
 const OLD_THEME = { survive: 'apoc', farm: 'self', island: 'self' };
+// 5.0: the person's own pick comes first (화면 꾸미기 › 테마, even 「깔끔」); else a 🎮 bundle's theme while a game app
+// that brings it is on; else 깔끔. Switching the game apps off takes their theme away by itself.
+export function themeNow(c = cfg()) {
+    const ok = (v) => allThemes().some(([k]) => k === v);
+    const v0 = c.panel?.theme, v = OLD_THEME[v0] ?? v0;
+    if (c.panel?.themeSet || v) return ok(v) ? v : 'clean';
+    return ok(c.bundleTheme) ? c.bundleTheme : 'clean';
+}
 function theme(r = document.documentElement) {
-    let t = 'clean'; try { const v0 = cfg().panel?.theme, v = OLD_THEME[v0] ?? v0; if (allThemes().some(([k]) => k === v)) t = v; } catch (e) { t = 'clean'; }
+    let t = 'clean'; try { t = themeNow(); } catch (e) { t = 'clean'; }
     for (const [k] of allThemes()) r.classList.toggle(`mb4-th-${k}`, k === t && k !== 'clean');
     const x = EXTRA.get(t);
     if (x && !document.getElementById(`mb4-theme-x-${t}`)) { const el = Object.assign(document.createElement('style'), { id: `mb4-theme-x-${t}` }); el.textContent = x.css; document.head.append(el); }

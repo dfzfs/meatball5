@@ -48,6 +48,20 @@ export const BUILTIN = [
     { id: 'news', ext: 'meatball5-world', icon: '📰', name: '소식', tab: '소식', color: '#6c7a89', cost: 'tap', desc: '누르면 이야기 속 세상의 소식 몇 줄을 만들어 줘요. 원하면 소문으로 이야기에 흘려 넣어요.' },
     // 4.30 🎮 미트볼 순간: was inside Meatball (moment/, 4.26–4.29); now downloaded like the others
     { id: 'moment', ext: 'meatball5-talk', icon: '🎲', name: '미트볼 순간', color: '#e76f51', cost: 'tap', desc: '소설이 흘러가다 내가 답하거나 고를 순간(대화 · 문자 · 통화 · 갈림길 · 주사위)이 오면 답 밑에 카드가 떠요.' },
+    // 5.0 🫧 몸과 마음의 셋째 부분 (core)
+    { id: 'mood', icon: '🫧', name: '무들렛', tab: '기분', color: '#f78fb3', cost: 'low', desc: '시간이 지나면 사라지는 기분 조각(「창피함 +2 · 6시간」)이 모여 지금 감정이 돼요. 욕구가 바닥나면 저절로 붙어요.' },
+    // 5.0 🎮 게임 앱 (meatball5-game): each switched on and off by itself; only the ones on talk to each other
+    { id: 'skills', ext: 'meatball5-game', icon: '✨', name: '기술', color: '#f9c74f', cost: 'low', desc: '한 일에서 경험치가 쌓여 기술 레벨(1~10)이 올라요. 일반 기술과 그 세계만의 기술. 직업 · 제작 · 장비가 이 레벨을 봐요.' },
+    { id: 'traits', ext: 'meatball5-game', icon: '🧬', name: '특성', color: '#90be6d', cost: 'zero', desc: '성격 셋을 고르거나 점수로 골라요. 욕구가 줄어드는 빠르기, 잘 드는 기분, 기술 오르는 빠르기가 달라져요.' },
+    { id: 'job', ext: 'meatball5-game', icon: '💼', name: '직업', color: '#577590', cost: 'low', desc: '일상: 그 세계 직업 10단계 · 근무 · 성과 · 승진 · 급여. 모험: 클래스 · 레벨 · 주 능력치 · 스킬.' },
+    { id: 'chance', ext: 'meatball5-game', needs: [['job', '일하는 곳이 없어서 아무 일도 안 일어나요']], icon: '🃏', name: '찬스 카드', color: '#f3722c', cost: 'zero', desc: '근무 중에 가끔 고를 일이 생겨요. 고른 대로 성과 · 돈이 바뀌어요.' },
+    { id: 'reward', ext: 'meatball5-game', icon: '🎁', name: '보상', color: '#ffb703', cost: 'zero', desc: '하루의 바람 · 열망 · 업적에서 점수가 쌓이고, 보상 상점에서 오래가는 혜택으로 바꿔요.' },
+    { id: 'gear', ext: 'meatball5-game', needs: [['bag', '낄 물건이 없어요']], icon: '🛡', name: '장비', color: '#6d597a', cost: 'low', desc: '무기 · 방어구 · 장신구 · 도구 칸에 인벤토리 물건을 껴요. 능력치 보너스, 원하면 내구도.' },
+    { id: 'home', ext: 'meatball5-game', icon: '🏠', name: '거처', color: '#bc6c25', cost: 'low', desc: '사는 곳이나 은신처: 바리케이드 · 보관함 · 수도 · 전기 · 청구서, 제작으로 만든 불 · 밭 · 우리.' },
+    { id: 'craft', ext: 'meatball5-game', needs: [['bag', '재료를 셀 곳이 없어요']], icon: '🔨', name: '제작', color: '#8d6e63', cost: 'low', desc: '자급자족일 때만 켜요. 인벤토리 재료를 실제로 줄여 만들고, 밭에 심고, 가축을 길러요.' },
+    { id: 'market', ext: 'meatball5-game', needs: [['wallet', '낼 돈을 셀 곳이 없어요']], icon: '🛒', name: '마켓', color: '#2a9d8f', cost: 'tap', desc: '가게 장면에서 진열을 보고(처음 한 번 AI) 사요. 돈은 지갑에서, 물건은 인벤토리로.' },
+    { id: 'loot', ext: 'meatball5-game', needs: [['bag', '챙긴 물건을 넣을 곳이 없어요']], icon: '🔦', name: '뒤지기', color: '#6c757d', cost: 'tap', desc: '버려진 곳을 뒤져 남은 물건을 챙겨요. 무게를 보고 골라요.' },
+    { id: 'quest', ext: 'meatball5-world', icon: '📜', name: '의뢰', color: '#9c6644', cost: 'low', desc: '소식 게시판에 의뢰가 붙어요. 받으면 진행 칸(「들쥐 2/4」)이 싸움 · 한 일로 저절로 올라가요.' },
 ];
 
 // The phone's three shelves. An entry with one app opens that app; an entry with several is one page whose inner
@@ -59,9 +73,9 @@ export const SHELVES = [
         { id: 'cast', front: true, icon: '👥', name: '인물', color: '#4d908e', desc: '사람마다 소개 · 차림새 · 관계 · 호감 · 비밀 · 속마음을 한 장에. 부분마다 켜고 꺼요', apps: ['people', 'look', 'bonds', 'heart', 'secrets', 'mind'] },
         { id: 'plan', icon: '📆', name: '일정', color: '#7a6ad8', desc: '약속 · 달력 · 사람별 루틴을 한 곳에. 부분마다 켜고 꺼요', apps: ['todo', 'calendar', 'schedule'] },
         { id: 'map', apps: ['map'] },
-        { id: 'body', front: true, icon: '🫧', name: '몸과 마음', color: '#ff6b6b', desc: '게이지 · 욕구 · 기분을 한 곳에. 부분마다 켜고 꺼요', apps: ['stats', 'life'] },
-        { id: 'wallet', apps: ['wallet'] },
-        { id: 'bag', apps: ['bag'] },
+        { id: 'body', front: true, icon: '🫧', name: '몸과 마음', color: '#ff6b6b', desc: '게이지 · 욕구 · 기분을 한 곳에. 부분마다 켜고 꺼요', apps: ['stats', 'life', 'mood'] },
+        { id: 'wallet', icon: '💰', name: '지갑', color: '#f4a261', desc: '돈, 그리고 가게에서 사기', apps: ['wallet', 'market'] },
+        { id: 'bag', icon: '🎒', name: '인벤토리', color: '#c08552', desc: '가진 물건 · 무게, 그리고 뒤지기', apps: ['bag', 'loot'] },
         { id: 'custom', apps: ['custom'] },
     ] },
     { id: 'direct', icon: '🎬', name: '지시', hint: '이야기를 내 뜻대로', entries: [
@@ -72,14 +86,32 @@ export const SHELVES = [
         { id: 'memo', apps: ['memo'] },
         { id: 'record', apps: ['record'] },
     ] },
+    { id: 'game', icon: '🎮', name: '게임', hint: '켠 것끼리만 이어져요', entries: [
+        { id: 'skills', apps: ['skills'] },
+        { id: 'traits', apps: ['traits'] },
+        { id: 'job', icon: '💼', name: '직업', color: '#577590', desc: '직업과 근무 중 찬스 카드', apps: ['job', 'chance'] },
+        { id: 'reward', apps: ['reward'] },
+        { id: 'gear', apps: ['gear'] },
+        { id: 'home', apps: ['home'] },
+        { id: 'craft', apps: ['craft'] },
+    ] },
     { id: 'fun', icon: '🎡', name: '재미', hint: '누를 때만 움직여요', entries: [
         { id: 'moment', icon: '🎮', name: '미트볼 순간', color: '#e76f51', desc: '대화 · 문자 · 갈림길 순간, 답 끝 선택지, 판정 주사위', apps: ['moment', 'choices', 'dice'] },
         { id: 'contacts', icon: '📞', name: '연락', color: '#34c759', desc: '인물과 문자, 단체방, 연인이 몰래 만진 폰', apps: ['contacts', 'group', 'touch'] },
-        { id: 'news', apps: ['news'] },
+        { id: 'news', icon: '📰', name: '소식', color: '#6c7a89', desc: '세상 소식과 의뢰 게시판', apps: ['news', 'quest'] },
         { id: 'twist', icon: '🌀', name: '이야기 장치', color: '#118ab2', desc: '저절로 출렁이는 장치 · 운명 카드 · 오늘의 운 · 암시', apps: ['twist', 'fate', 'fortune', 'hypno'] },
         { id: 'music', apps: ['music'] },
     ] },
 ];
+// 5.0 🎮 게임처럼 켜기: a bundle switches a set of apps on, wears its theme (unless the person picked one) and suggests
+// reading the world. Nothing more: it has no code of its own, and any app can be switched off again one by one.
+export const BUNDLES = [
+    { id: 'life', icon: '🏠', name: '인생 시뮬', theme: 'life', desc: '욕구 · 기분 · 기술 · 직업 · 보상으로 하루하루를 살아요', apps: ['scene', 'stats', 'life', 'mood', 'bag', 'wallet', 'skills', 'traits', 'job', 'chance', 'reward', 'home', 'todo', 'calendar'] },
+    { id: 'self', icon: '🏝', name: '자급자족', theme: 'self', desc: '맨손에서 모으고 · 만들고 · 심고 · 길러요', apps: ['scene', 'life', 'mood', 'bag', 'skills', 'craft', 'home', 'reward'] },
+    { id: 'apoc', icon: '🧟', name: '아포칼립스', theme: 'apoc', desc: '다치고 · 뒤지고 · 막고 · 버텨요', apps: ['scene', 'stats', 'life', 'mood', 'bag', 'loot', 'skills', 'traits', 'home', 'gear'] },
+    { id: 'rpg', icon: '⚔', name: '판타지 RPG', theme: 'rpg', desc: '레벨 · 장비 · 의뢰 · 가게', apps: ['scene', 'stats', 'mood', 'bag', 'wallet', 'market', 'skills', 'job', 'gear', 'news', 'quest'] },
+];
+export const GAME_APPS = ['skills', 'traits', 'job', 'chance', 'reward', 'gear', 'home', 'craft', 'market', 'loot', 'quest'];
 export const entryOf = (id) => { for (const s of SHELVES) for (const e of s.entries) if (e.id === id) return e; return null; };
 // Where an app lives: -> { shelf, entry } (null for an app from outside)
 export const homeOf = (appId) => { for (const s of SHELVES) for (const e of s.entries) if (e.apps.includes(appId)) return { shelf: s, entry: e }; return null; };
