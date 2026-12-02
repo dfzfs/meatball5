@@ -103,3 +103,13 @@ test('📸 앨범\'s kept scenes come over into 📒 기록 with the chat', asyn
     const H = await import(src('st/host.js'));
     assert.equal(H.store(false).apps.record.shots[0].cap, '첫 항해');
 });
+
+test('5.0.1 only the bundle picked last reads 켜짐, even when another one\'s apps are all on too', async () => {
+    const { d, R } = await world({ bundle: 'rpg' });
+    for (const id of ['people', 'life', 'mood', 'bonds', 'heart', 'mind', 'calendar', 'record']) R.isOn = ((f) => (x) => x === id || f(x))(R.isOn);
+    const W = await import(src('ui/win.js'));
+    await W.open(R, 'market'); await wait();
+    const root = d.getElementById('mb4-win');
+    assert.equal(root.querySelector('[data-bundle="rp"]').textContent, '켜기');
+    W.close();
+});
