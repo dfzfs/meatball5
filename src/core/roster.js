@@ -56,3 +56,25 @@ export function knownIn(S = {}, user = '') {
     for (const n of Object.keys(S.look?.who ?? {})) add(n);
     return out;
 }
+
+// 5.0.1 the card's own character, read from its description when the card's title is not a person's name
+// («시험 · 표류 섬», «My Cafe Story»): «{{char}}: 미로 하젠, 40세…» or «Name: …» / «이름: …».
+// -> { names: what goes on the roster (the name the story will use), alias: { 'full name (lower case)': name } }
+const HANGUL = /^[가-힣]+$/;
+export function cardCast(desc = '', title = '') {
+    const d = String(desc ?? ''), out = { names: [], alias: {} };
+    const m = d.match(/\{\{char\}\}\s*[:：]\s*([^\n,，(（:：]{1,30})/i) ?? d.match(/(?:^|\n)\s*(?:name|이름|character)\s*[:：]\s*([^\n,，(（]{1,30})/i);
+    if (!m) return out;
+    let full = m[1].replace(/\s*\d+\s*(?:세|살|years? old)?\s*$/i, '').replace(/[「」『』"“”'.]+/g, '').trim();
+    if (!full || full.split(/\s+/).length > 3 || /\{\{|\}\}/.test(full)) return out;
+    if (String(title).trim() === full) return out;
+    const parts = full.split(/\s+/);
+    // what the story calls them: a Korean three- or four-letter name without a space drops the family name (한도윤 → 도윤);
+    // a spaced name in Hangul keeps its first word (미로 하젠 → 미로); a Latin-letter name stays whole (it matches by words)
+    let short = full;
+    if (parts.length === 1 && HANGUL.test(full) && full.length >= 3 && full.length <= 4) short = full.slice(-2);
+    else if (parts.length > 1 && parts.every((p) => HANGUL.test(p))) short = parts[0];
+    out.names.push(short);
+    if (short !== full) out.alias[full.toLowerCase()] = short;
+    return out;
+}

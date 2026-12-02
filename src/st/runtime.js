@@ -3,6 +3,7 @@
 import { Engine } from '../core/engine.js';
 import { tailPlan } from '../core/share.js';
 import { checkDef, API } from '../core/registry.js';
+import { cardCast } from '../core/roster.js';
 import { ctx, cfg, saveCfg, store, saveChat, holdSaves, names, cardKey, hasChat, toast, KEY, VERSION } from './host.js';
 import { fingerprint, isReply, body, hasTail, withTail } from '../core/text.js';
 import { BUILTIN } from '../apps/catalog.js';
@@ -122,6 +123,11 @@ const host = {
     // a tap call that only needs a few lines gets a smaller ceiling (still roomy for a model that thinks first)
     ask: (prompt, max) => model(prompt, cfg().tapRoom !== 'big' && Number(max) > 0 && Number(max) <= 600 ? 4096 : ROOM, 0.9),
     // the application's own world info (lorebooks) that the recent chat would bring in: a dry run, nothing changes
+    // 5.0.1 the card's own character by name, when its description says it («{{char}}: 이름, …») — one card only
+    cardCast() {
+        try { const c = ctx(); if (c.groupId) return { names: [], alias: {} }; const ch = c.characters?.[c.characterId]; return ch ? cardCast(ch.description ?? '', ch.name ?? '') : { names: [], alias: {} }; }
+        catch (e) { return { names: [], alias: {} }; }
+    },
     async lore(budget = 6000) {
         try {
             const c = ctx();

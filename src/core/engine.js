@@ -119,13 +119,32 @@ export class Engine {
 
     // ── 📌 고정 명단 (src/core/roster.js) ──
     rosterOn() { return this.host.cfg().roster !== false; }
-    mains() { let L = []; try { L = this.host.cast?.() ?? []; } catch (e) { L = []; } if (!L.length) { const c = this.host.names().char; if (c) L = [c]; } return [...new Set(L.map((n) => String(n ?? '').trim()).filter(Boolean))]; }
+    mains() { let L = []; try { L = this.host.cast?.() ?? []; } catch (e) { L = []; } if (!L.length) { try { L = this.host.cardCast?.()?.names ?? []; } catch (e) { L = []; } } if (!L.length) { const c = this.host.names().char; if (c) L = [c]; } return [...new Set(L.map((n) => String(n ?? '').trim()).filter(Boolean))]; }
+    // 5.0.1 the card's full name -> the name on the roster (한도윤 -> 도윤), put in 👥 인물's «같은 사람» once
+    castAlias(st) {
+        let a = {}; try { a = this.host.cardCast?.()?.alias ?? {}; } catch (e) { a = {}; }
+        if (!st || !Object.keys(a).length) return;
+        const al = (((st.apps ??= {}).people ??= {}).alias ??= {});
+        for (const [k, v] of Object.entries(a)) if (al[k] === undefined) al[k] = v;
+    }
     // the names on the roster (null = switched off). A chat without one gets its first roster here: everyone already
     // known when the chat has records (nothing vanishes), else only the card's own character(s).
     roster() {
         if (!this.rosterOn()) return null;
         const st = this.host.store(false);
-        if (Array.isArray(st?.roster?.names)) return st.roster.names;
+        if (Array.isArray(st?.roster?.names)) {
+            // 5.0.1 a roster seeded from a card title that is not a person («시험 · 표류 섬»): the card's character goes on it, once
+            if (st.roster.seed === 'card' && !st.roster.cast && !this._seeding) {
+                this._seeding = true;
+                try {
+                    let c = []; try { c = this.host.cardCast?.()?.names ?? []; } catch (e) { c = []; }
+                    st.roster.cast = 1;
+                    const add = c.filter((n) => !onRoster(st.roster.names, n));
+                    if (add.length) { st.roster.names = [...st.roster.names, ...add]; this.castAlias(st); this.host.saveChat(); }
+                } finally { this._seeding = false; }
+            }
+            return st.roster.names;
+        }
         if (this._seeding) return [];
         this._seeding = true;
         let names = [];
@@ -141,7 +160,7 @@ export class Engine {
             const main = (n) => mains.some((m) => onRoster([m], n));
             let room = ROSTER_START - names.filter(main).length;
             names = names.filter((n) => main(n) || room-- > 0);   // (the order they were met is kept)
-            if (st) { st.roster = { v: 1, names, seed: old ? 'known' : 'card' }; this.host.saveChat(); }
+            if (st) { st.roster = { v: 1, names, seed: old ? 'known' : 'card', cast: 1 }; this.castAlias(st); this.host.saveChat(); }
         } finally { this._seeding = false; }
         return names;
     }
