@@ -13,8 +13,8 @@ async function world(settings = {}) {
     globalThis.SillyTavern = { getContext: () => ({ extensionSettings: s, saveSettingsDebounced() {}, saveMetadataDebounced() {}, chatMetadata: { meatball5: t.md }, chat: t.chat, name1: '하루', name2: '달래', getCurrentChatId: () => 'c1', characters: [], eventSource: { on() {}, removeListener() {} }, event_types: {} }) };
     const seen = [];
     const on = new Set(['scene', 'bag']);
-    const R = { engine: t.E, isOn: (id) => on.has(id), setApp: async (id, v) => { seen.push(id); const ext = (await import(src('apps/catalog.js'))).BUILTIN.find((a) => a.id === id)?.ext; if (ext === 'meatball5-game') return 'not-installed'; if (v) on.add(id); return ''; }, externals: () => [], active: () => t.E.reg.list(), redrawFrame() {}, tailTodo: () => 0, tailCount: () => 0, kick() {}, missing: () => [], installed: () => false, fetched: () => false };
-    return { d, t, R, s: s.meatball5, seen };
+    const R = { engine: t.E, isOn: (id) => on.has(id), setApp: async (id, v) => { if (!v) { on.delete(id); return ''; } seen.push(id); const ext = (await import(src('apps/catalog.js'))).BUILTIN.find((a) => a.id === id)?.ext; if (ext === 'meatball5-game') return 'not-installed'; if (v) on.add(id); return ''; }, externals: () => [], active: () => t.E.reg.list(), redrawFrame() {}, tailTodo: () => 0, tailCount: () => 0, kick() {}, missing: () => [], installed: () => false, fetched: () => false };
+    return { d, t, R, s: s.meatball5, seen, on };
 }
 
 test('catalog: four bundles, every app they name is in the catalog; game apps live in meatball5-game', async () => {
@@ -27,13 +27,15 @@ test('catalog: four bundles, every app they name is in the catalog; game apps li
 });
 
 test('앱스토어 › 🎮 게임처럼 켜기: a bundle switches its apps on and remembers its theme; apps not downloaded are named', async () => {
-    const { d, R, s, seen } = await world();
+    const { d, R, s, seen, on } = await world();
     const W = await import(src('ui/win.js'));
     await W.open(R, 'market'); await wait();
     const root = d.getElementById('mb4-win');
     assert.match(root.textContent, /게임처럼 켜기/);
+    on.add('market');   // a game app of another bundle, on from before
     root.querySelector('[data-bundle="self"]').click(); await wait(60);
     assert.ok(seen.includes('life') && seen.includes('craft'));
+    assert.equal(on.has('market'), false, 'another game\'s app goes off');
     assert.ok(!seen.includes('scene'), 'what is on stays as it is');
     assert.equal(s.bundle, 'self'); assert.equal(s.bundleTheme, 'self');
     W.close();

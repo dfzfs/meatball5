@@ -5,7 +5,7 @@
 import { ctx, cfg, saveCfg, store, saveChat, hasChat, profiles, names, toast, VERSION, KEY } from '../st/host.js';
 import { whoCard, wireWho, whoBar, wireWhoBar } from './who.js';
 import { worldCard, wireWorld } from './world.js';
-import { BUILTIN, PRESETS, COST, SHELVES, SHARED, entryOf, homeOf, BUNDLES } from '../apps/catalog.js';
+import { BUILTIN, PRESETS, COST, SHELVES, SHARED, entryOf, homeOf, BUNDLES, GAME_APPS } from '../apps/catalog.js';
 import { suggest } from '../core/suggest.js';
 import * as HG from '../core/home.js';
 import { esc } from '../core/text.js';
@@ -587,6 +587,8 @@ function drawMarket(body) {
         if (!B) return;
         b.disabled = true;
         const far = [];
+        // one game at a time: the game apps of another bundle go off (the person's other apps stay as they are)
+        for (const id of GAME_APPS) if (!B.apps.includes(id) && R.isOn(id)) await R.setApp(id, false);
         for (const id of B.apps) {
             if (!meta(id) || R.isOn(id)) continue;
             const why = await R.setApp(id, true);
