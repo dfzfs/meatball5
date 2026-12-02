@@ -31,7 +31,9 @@ export function carry4(s) {
     if (on('album')) { (apps.record ??= {}).on = true; }   // 🏆 앨범's kept scenes live in 📒 기록 now (its achievements in 🎁 보상)
     if (on('gamemode')) { (apps.mood ??= {}).on = true; }  // 게임 모드 was taken apart: its feelings are 🫧 무들렛 (the game apps are picked again)
     delete apps.album; delete apps.gamemode; delete s.momentGot;
-    if (['survive', 'farm', 'island'].includes(s.panel?.theme)) delete s.panel.theme;
+    // 게임 모드's pack themes become the 🎮 bundle themes (worn while a game app is on; a theme picked by hand stays first)
+    const PACK = { 'sim-life': 'life', life: 'life', self: 'self', farm: 'self', island: 'self', apoc: 'apoc', survive: 'apoc', rpg: 'rpg' };
+    if (s.panel && PACK[s.panel.theme]) { s.bundleTheme = PACK[s.panel.theme]; delete s.panel.theme; }
     s.apps = apps; s.from4 = true;
     return s;
 }

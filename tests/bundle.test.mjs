@@ -54,7 +54,7 @@ test('theme: the person\'s own pick first (even 깔끔), else the bundle\'s whil
 });
 
 test('미트볼 4 settings are copied once (theirs stay); 앨범 · 게임 모드 switches go where those parts went', async () => {
-    const old = { on: true, asked: true, apps: { scene: { on: true }, album: { on: true }, gamemode: { on: true } }, panel: { theme: 'survive', side: 'left' } };
+    const old = { on: true, asked: true, apps: { scene: { on: true }, album: { on: true }, gamemode: { on: true } }, panel: { theme: 'sim-life', side: 'left' } };
     const es = { meatball4: old };
     globalThis.SillyTavern = { getContext: () => ({ extensionSettings: es, saveSettingsDebounced() {} }) };
     const H = await import(src('st/host.js'));
@@ -62,7 +62,7 @@ test('미트볼 4 settings are copied once (theirs stay); 앨범 · 게임 모�
     assert.equal(c.from4, true);
     assert.equal(c.apps.scene.on, true); assert.equal(c.apps.record.on, true); assert.equal(c.apps.mood.on, true);
     assert.equal(c.apps.album, undefined); assert.equal(c.apps.gamemode, undefined);
-    assert.equal(c.panel.theme, undefined); assert.equal(c.panel.side, 'left');
+    assert.equal(c.panel.theme, undefined); assert.equal(c.bundleTheme, 'life'); assert.equal(c.panel.side, 'left');
     assert.equal(es.meatball4.apps.album.on, true, 'the old settings untouched');
 });
 

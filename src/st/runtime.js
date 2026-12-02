@@ -341,7 +341,9 @@ export const listenerCount = () => (listening ? wiring().length : 0);
 
 // ── apps ──
 const appCfg = (id) => ((cfg().apps ??= {})[id] ??= {});
-export const isOn = (id) => (EXT.has(id) ? appCfg(id).on !== false : appCfg(id).on === true);
+// 5.0: an app of the catalog (also one inside a downloaded bundle of apps) is on only when switched on; an app from
+// outside the catalog is on once installed unless switched off
+export const isOn = (id) => (EXT.has(id) && !BUILTIN.some((a) => a.id === id) ? appCfg(id).on !== false : appCfg(id).on === true);
 // apps from outside that are not one of Meatball's own (a moved app that was downloaded is listed with Meatball's own)
 export const externals = () => [...EXT.values()].filter((d) => !BUILTIN.some((a) => a.id === d.id));
 // ── 4.28 앱스토어: apps that moved out of Meatball into their own extensions (meatball5-*) ──
@@ -357,12 +359,12 @@ export const fetched = (folder) => FETCHED.has(folder);
 export const missing = () => BUILTIN.filter((a) => a.ext && appCfg(a.id).on === true && !EXT.has(a.id) && !FETCHED.has(a.ext));
 async function stExt() { try { return await import('/scripts/extensions.js'); } catch (e) { return null; } }
 // -> true when SillyTavern installed it (the app starts after a reload)
-export async function fetchApp(folder) {
+export async function fetchApp(folder, id = '') {
     const M = await stExt();
     if (!M?.installExtension || !folder) return false;
     let ok = false;
     try { ok = await M.installExtension(`${REPO_BASE}${folder}`, false); } catch (e) { console.warn('[meatball] install', folder, e); ok = false; }
-    if (ok) { FETCHED.add(folder); for (const a of BUILTIN) if (a.ext === folder) appCfg(a.id).on = true; saveCfg(); }
+    if (ok) { FETCHED.add(folder); if (id) appCfg(id).on = true; saveCfg(); }   // (5.0: one folder holds several apps — only the one asked for is switched on)
     return !!ok;
 }
 // SillyTavern deletes the folder and reloads the page. The app's records stay in the chats (a later download picks them up).

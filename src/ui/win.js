@@ -564,7 +564,7 @@ function drawMarket(body) {
     const item = (a, on, ext) => {
         const far = !ext && a.ext && !R.installed?.(a.id), got = !ext && a.ext && R.fetched?.(a.ext) && !R.installed?.(a.id);
         const btn = got ? '<button class="mb4-get on" data-reload>새로 고침</button>'
-            : far ? `<button class="mb4-get" data-fetch="${esc(a.ext)}">내려받기</button>`
+            : far ? `<button class="mb4-get" data-fetch="${esc(a.ext)}" data-fetch-id="${esc(a.id)}">내려받기</button>`
             : `<button class="mb4-get${on ? ' on' : ''}" data-app="${a.id}" data-on="${on ? 0 : 1}">${on ? '끄기' : '켜기'}</button>`;
         const drop = !ext && a.ext && R.installed?.(a.id) ? `<button class="mb4-x" data-drop="${esc(a.ext)}" title="실리태번에서 지우기" aria-label="${esc(a.name)} 지우기">🗑</button>` : '';
         return `<div class="mb4-item${on ? ' on' : ''}">${icon(a)}
@@ -608,15 +608,15 @@ function drawMarket(body) {
         else toast(b.dataset.on === '1' ? `${meta(b.dataset.app)?.icon ?? ''} ${meta(b.dataset.app)?.name ?? ''}${iga(meta(b.dataset.app)?.name ?? '')} 켜졌어요. 홈에 생겼어요.` : '껐어요. 홈에서 사라졌어요.');
         draw(true);
     }));
-    const fetchAll = async (folders, b) => {
+    const fetchAll = async (folders, b, id = '') => {
         if (b) b.disabled = true;
         let ok = 0;
-        for (const f of folders) if (await R.fetchApp(f)) ok++;
+        for (const f of folders) if (await R.fetchApp(f, id)) ok++;
         if (ok) toast(`${ok}개 받았어요. 새로 고치면 켜져요.`);
         else toast('내려받지 못했어요. 인터넷 연결을 확인하고 다시 해 보세요.', 'warning');
         draw(true);
     };
-    body.querySelectorAll('[data-fetch]').forEach((b) => b.addEventListener('click', () => fetchAll([b.dataset.fetch], b)));
+    body.querySelectorAll('[data-fetch]').forEach((b) => b.addEventListener('click', () => fetchAll([b.dataset.fetch], b, b.dataset.fetchId ?? '')));
     body.querySelector('[data-fetch-all]')?.addEventListener('click', (e) => fetchAll(e.currentTarget.dataset.fetchAll.split(',').filter(Boolean), e.currentTarget));
     body.querySelectorAll('[data-reload]').forEach((b) => b.addEventListener('click', () => location.reload()));
     body.querySelectorAll('[data-drop]').forEach((b) => b.addEventListener('click', async () => {
