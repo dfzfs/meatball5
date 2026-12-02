@@ -39,7 +39,8 @@ export const modeOf = (c) => (c?.tr && (c.tr.mode === 'free' || c.tr.mode === 'a
 // ── does this text need translating? (v2 needs + v1 abbreviation rule; target-aware) ──
 const HANGUL = /[가-힣]/g, LATIN_ETC = /[A-Za-z぀-ヿ㐀-鿿Ѐ-ӿ]/g;
 export function needs(s, lang = 'ko') {
-    s = String(s ?? '').trim();
+    // 5.0.1 an icon in front («🔷 MP», «❤️ HP») does not make an abbreviation a word to translate («MP» came back as «국회의원»)
+    s = String(s ?? '').trim().replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+|[\p{Extended_Pictographic}\uFE0F\u200D\s]+$/gu, '');
     if (!s || s.length > MAX_LEN) return false;
     if (/:\/\/|www\./i.test(s)) return false;                                   // URLs
     if (!/[A-Za-z]{2}|[぀-ヿ㐀-鿿]/.test(s)) return false;      // nothing foreign to turn
@@ -179,6 +180,8 @@ export function lookup(text, dict, L = [], lang = 'ko') {
     const raw = String(text ?? ''), s = raw.trim();
     if (!s) return raw;
     const hit = dict.get(s);
+    // 5.0.1 a machine answer kept from before for something that is not to be translated (an abbreviation) is not shown
+    if (hit?.t && !hit.k && !needs(s, lang)) return raw;
     if (hit?.t) return raw.replace(s, hit.t);
     const fw = fixedWord(s, lang); if (fw) return raw.replace(s, fw);
     const g = glossText(s, L); if (g !== s && !needs(g, lang)) return raw.replace(s, g);      // fully covered by the glossary

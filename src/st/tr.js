@@ -82,7 +82,8 @@ function known() {
         for (const k of Object.keys(S.bonds?.pairs ?? {})) for (const n of k.split(' & ')) names.add(n);
         const nm = ctx(); if (nm.name1) names.add(nm.name1); if (nm.name2) names.add(nm.name2);
     } catch (e) { /* categories fall back to the shape of the text */ }
-    return { names, places };
+    let me = ''; try { me = ctx().name1 ?? ''; } catch (e) { me = ''; }
+    return { names, places, me };
 }
 
 // ── apply to the page: from the dictionary only; what is missing is queued and painted when it arrives ──
@@ -100,6 +101,8 @@ export function apply(root, eng = null) {
         const rec = src.get(n), from = rec && rec.to === n.nodeValue ? rec.from : n.nodeValue;
         const mark = n.parentElement?.closest('[data-trc]')?.dataset.trc ?? '';
         const c = category(from, { mark, names: K.names, places: K.places });
+        // 5.0.1 the person's own character name is never turned into another word («User» came back as «사용자»)
+        if (K.me && from.trim() === K.me) { if (rec && n.nodeValue !== from) n.nodeValue = from; continue; }
         seen.push({ s: from.trim(), c });
         if (!s.cats[c]) { if (rec && n.nodeValue !== from) n.nodeValue = from; continue; }   // category switched off: show the original
         const to = lookup(from, t.dict, L, s.lang);

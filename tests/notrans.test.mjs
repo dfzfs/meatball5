@@ -17,3 +17,20 @@ test('Meatball roots get translate="no" (now and when added later); story text d
     assert.equal(mes.getAttribute('translate'), null, 'the story stays translatable');
     stopGuard();
 });
+
+test('🌐 screen translation: an abbreviation with an icon in front is not sent; real words still are', async () => {
+    const { needs } = await import(src('core/tr.js'));
+    assert.equal(needs('🔷 MP'), false);
+    assert.equal(needs('❤️ HP'), false);
+    assert.equal(needs('MP'), false);
+    assert.equal(needs('🍞 fresh bread'), true);
+    assert.equal(needs('Tired after work'), true);
+});
+
+test('🌐 an old machine answer for «🔷 MP» is not shown any more; a hand correction still is', async () => {
+    const { lookup } = await import(src('core/tr.js'));
+    const D = { '🔷 MP': { t: '🔷 국회의원', c: 'phrase' }, '❤️ HP': { t: '❤️ 체력', c: 'phrase', k: 1 } };
+    const dict = { D, get: (k) => D[k] };
+    assert.equal(lookup('🔷 MP', dict), '🔷 MP');
+    assert.equal(lookup('❤️ HP', dict), '❤️ 체력');
+});
