@@ -4,6 +4,7 @@ import { Engine } from '../core/engine.js';
 import { tailPlan } from '../core/share.js';
 import { checkDef, API } from '../core/registry.js';
 import { cardCast } from '../core/roster.js';
+import { guardTranslate } from './notrans.js';
 import { ctx, cfg, saveCfg, store, saveChat, holdSaves, names, cardKey, hasChat, toast, KEY, VERSION } from './host.js';
 import { fingerprint, isReply, body, hasTail, withTail } from '../core/text.js';
 import { BUILTIN } from '../apps/catalog.js';
@@ -482,6 +483,7 @@ function publish() {
 const MOVED_IN = ['map', 'life', 'mind', 'choices', 'contacts', 'fortune', 'music', 'twist', 'news'];
 export async function boot() {
     publish();
+    try { guardTranslate(); } catch (e) { /* only a guard */ }
     // these were separately installed apps (on unless switched off); now built in. Whoever already used Meatball keeps them as they were, once.
     // 4.24: things moved out of 💰 지갑 into 🎒 가방 — whoever had the wallet on gets the bag on too, once
     if (appCfg('wallet').on === true && appCfg('bag').on === undefined) { appCfg('bag').on = true; saveCfg(); }
