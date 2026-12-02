@@ -36,6 +36,13 @@ export function peopleIn(env, S = null) {
     for (const n of knownNames(env, S)) if (low.includes(norm(n))) seen.add(norm(n));
     if (env?.user && (/\byou\b|\byour\b|너|당신/i.test(t) || /<user>/.test(t))) seen.add(norm(env.user));
     for (const n of newNames(t)) seen.add(norm(n));
+    // 5.0.1 the people the scene says are here: a reply often calls them «he» / «she» or spells the name another way
+    // (Doyun for 도윤), so being in the scene with someone who speaks or is spoken to counts.
+    if (seen.size && /\b(he|she|him|her|his|they|them)\b|그는|그녀|그가|그의|"|“|「/i.test(t)) {
+        let here = [];
+        try { here = env?.peek?.('scene')?.with ?? []; } catch (e) { here = []; }
+        for (const n of here) { const v = norm(String(n ?? '').trim()); if (v && v !== 'none' && v !== norm(env?.user)) seen.add(v); }
+    }
     return seen.size;
 }
 
