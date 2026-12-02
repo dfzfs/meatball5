@@ -60,7 +60,8 @@ export default {
         S.tags ??= [];
         if (k === 'fight') {
             const hp = bars(env).find((b) => /^(?:hp|health|체력)$/i.test(b.key)), x = hurtOf(v);
-            if (hp && x) { const cur = S.v[hp.key] ?? hp.max, next = x.ko ? Math.min(cur, 5) : Math.max(0, cur - x.n); S.last[hp.key] = { d: next - cur, i }; S.v[hp.key] = next; }
+            // the same harm told twice in one reply (a «stat: hp» line and a «fight: took …» line) is taken once: the stat line wins
+            if (hp && x && S.hpAt !== i) { const cur = S.v[hp.key] ?? hp.max, next = x.ko ? Math.min(cur, 5) : Math.max(0, cur - x.n); S.last[hp.key] = { d: next - cur, i }; S.v[hp.key] = next; S.fightHurt = { i, d: next - cur }; }
             const mp = bars(env).find((b) => /^(?:mp|mana|마나)$/i.test(b.key)), m = String(v).match(/\(\s*mp\s*(\d+)\s*\)/i);
             if (mp && m) { const cur = S.v[mp.key] ?? mp.max; S.v[mp.key] = Math.max(0, cur - +m[1]); S.last[mp.key] = { d: -m[1], i }; }
             return;
@@ -74,6 +75,7 @@ export default {
         }
         const x = parse(v), b = bars(env).find((y) => y.key.toLowerCase() === x?.key);
         if (!b) return;
+        if (/^(?:hp|health|체력)$/i.test(b.key)) { if (S.fightHurt?.i === i) { S.v[b.key] = Math.min(b.max, (S.v[b.key] ?? b.max) - S.fightHurt.d); S.fightHurt = null; } S.hpAt = i; }
         const cur = S.v[b.key] ?? b.max;
         const next = Math.max(0, Math.min(b.max, x.sign === '=' ? x.n : x.sign === '-' ? cur - x.n : cur + x.n));
         S.last[b.key] = { d: next - cur, i };
