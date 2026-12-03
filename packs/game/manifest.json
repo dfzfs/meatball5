@@ -1,0 +1,12 @@
+{
+    "display_name": "미트볼 앱 · 게임 묶음",
+    "loading_order": 60,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "game.css",
+    "author": "Meatball",
+    "version": "1.1.0",
+    "homePage": "https://github.com/dfzfs/meatball5-game",
+    "auto_update": false
+}

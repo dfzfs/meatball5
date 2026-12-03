@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { setup, chatOf, page, src, HOMES } from './harness.mjs';
 
-const SIB = (p) => new URL(`../../${p}`, import.meta.url);
+const SIB = (p) => new URL(`../packs/${String(p).replace(/^meatball5-/, '')}`, import.meta.url);   // 5.2: the bundles live in packs/
 const cat = async () => import(src('apps/catalog.js'));
 
 test('every moved app: its code is gone from Meatball, and its own folder loads it by the same id', async () => {
@@ -29,7 +29,7 @@ test('every moved app: its code is gone from Meatball, and its own folder loads 
 test('a moved app reaches only Meatball\'s shared code next to it, never another app folder', () => {
     for (const f of new Set(Object.values(HOMES))) for (const id of Object.keys(HOMES).filter((k) => HOMES[k] === f)) {
         const s = readFileSync(SIB(`${f}/${id}.js`), 'utf8');
-        for (const [, p] of s.matchAll(/from '([^']+)'/g)) assert.ok(p.startsWith('../meatball5/src/') || p.startsWith('./ui/') || /^\.\/[a-z]+\.js$/.test(p), `${f}/${id}.js imports ${p}`);
+        for (const [, p] of s.matchAll(/from '([^']+)'/g)) assert.ok(p.startsWith('../../src/') || p.startsWith('./ui/') || /^\.\/[a-z]+\.js$/.test(p), `${f}/${id}.js imports ${p}`);
     }
 });
 

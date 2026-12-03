@@ -1,0 +1,12 @@
+{
+    "display_name": "미트볼 앱 · 말 걸기 묶음",
+    "loading_order": 60,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "moment/style.css",
+    "author": "Meatball",
+    "version": "1.0.0",
+    "homePage": "https://github.com/dfzfs/meatball5-talk",
+    "auto_update": false
+}

@@ -1,0 +1,22 @@
+/* 🎮 게임 묶음: chat cards. Colours only from 미트볼's tokens (the SillyTavern theme): no colour of our own. */
+.mb5-card { margin: 6px 0; padding: 8px 12px; border: var(--mb-bw, 1px) solid color-mix(in srgb, var(--mb-ink) 18%, transparent); border-radius: var(--mb-r1, 12px); background: color-mix(in srgb, var(--mb-ink) 4%, transparent); color: var(--mb-ink); font-size: .92em; line-height: 1.5; }
+.mb5-card b { font-weight: 700; }
+.mb5-card .mb4-btn.sm { margin: 2px 2px 0 0; }
+.mb5-card .mb4-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 3px 0; }
+.mb5-card .mb4-row + .mb4-row { border-top: 1px dashed color-mix(in srgb, var(--mb-ink) 14%, transparent); }
+.mb5-card small { opacity: .75; }
+.mb5-ic { display: inline-flex; vertical-align: middle; margin-right: 5px; line-height: 0; }
+.mb5-ic .mb5-px, .mb5-ic svg { flex: none; }
+/* 5.1.1 under a reply several one-line cards stack close (a level up · a new job · an achievement) */
+.mb4-cards .mb5-card { margin: 3px 0; padding: 5px 10px; }
+.mb4-cards .mb4-cardbox + .mb4-cardbox .mb5-card { margin-top: 0; }
+/* 5.1.1 a row: the thing on the left, its price and the button on the right; buttons look like buttons under a reply too */
+.mb5-card .mb4-row { align-items: center; }
+.mb5-card .mb4-row-k { flex: 1 1 auto; min-width: 0; color: var(--mb-ink); font-size: inherit; }
+.mb5-card .mb4-row-v { flex: none; min-width: 0; display: inline-flex; align-items: center; gap: 8px; }
+.mb5-card .mb4-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 3px 11px; border: 1px solid color-mix(in srgb, var(--mb-ink) 22%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--mb-accent, #e2876b) 16%, transparent); color: var(--mb-ink); font: inherit; font-size: .92em; font-weight: 600; cursor: pointer; }
+.mb5-card .mb4-btn:hover { background: color-mix(in srgb, var(--mb-accent, #e2876b) 26%, transparent); }
+.mb5-card .mb4-btn.ghost { background: transparent; }
+.mb5-card .mb4-btn:disabled { opacity: .45; cursor: default; }
+.mb5-card .mb4-input { min-height: 26px; padding: 2px 8px; border: 1px solid color-mix(in srgb, var(--mb-ink) 22%, transparent); border-radius: 8px; background: transparent; color: var(--mb-ink); font: inherit; }
+.mb5-card .mb4-btnrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }

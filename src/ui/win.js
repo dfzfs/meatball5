@@ -570,14 +570,14 @@ function drawMarket(body) {
         const btn = got ? '<button class="mb4-get on" data-reload>새로 고침</button>'
             : far ? `<button class="mb4-get" data-fetch="${esc(a.ext)}" data-fetch-id="${esc(a.id)}">내려받기</button>`
             : `<button class="mb4-get${on ? ' on' : ''}" data-app="${a.id}" data-on="${on ? 0 : 1}">${on ? '끄기' : '켜기'}</button>`;
-        const drop = !ext && a.ext && R.installed?.(a.id) ? `<button class="mb4-x" data-drop="${esc(a.ext)}" title="실리태번에서 지우기" aria-label="${esc(a.name)} 지우기">🗑</button>` : '';
+        const drop = !ext && a.ext && R.installed?.(a.id) && !R.bundled?.(a.ext) ? `<button class="mb4-x" data-drop="${esc(a.ext)}" title="실리태번에서 지우기" aria-label="${esc(a.name)} 지우기">🗑</button>` : '';
         return `<div class="mb4-item${on ? ' on' : ''}">${icon(a)}
         <div class="mb4-item-t"><b>${esc(a.name ?? a.id)}</b>${badge(a.cost)}${ext ? '<span class="mb4-badge">따로 깐 앱</span>' : a.ext && !R.installed?.(a.id) ? '<span class="mb4-badge">내려받는 앱</span>' : ''}<small>${esc(a.desc ?? '')}${got ? ' · 받았어요. 새로 고치면 켜져요.' : ''}</small></div>${btn}${drop}</div>`;
     };
     const ext = R.externals(), nOn = R.active().length, keys = R.engine.reg.keys().length;
     const miss = (R.missing?.() ?? []), missFolders = [...new Set(miss.map((a) => a.ext))];
     body.innerHTML = `<div class="mb4-market-h"><b>켠 앱 ${nOn}개</b><span>${keys ? '답마다 AI 읽기 1번' : 'AI 추가 호출 없음'}</span></div>
-        <p class="mb4-lead">켠 앱만 홈에 생기고 일해요. 끄면 패널에서 사라지고 AI에 아무것도 보내지 않아요. 적어 둔 내용은 남아 있어서, 다시 켜면 이어져요.<br>「내려받는 앱」은 미트볼에 들어 있지 않아요. 내려받아야 컴퓨터에 깔려요.</p>
+        <p class="mb4-lead">켠 앱만 홈에 생기고 일해요. 끄면 패널에서 사라지고 AI에 아무것도 보내지 않아요. 적어 둔 내용은 남아 있어서, 다시 켜면 이어져요.${BUILTIN.some((a) => a.ext && !R.installed?.(a.id)) ? '<br>「내려받는 앱」은 미트볼에 들어 있지 않아요. 내려받아야 컴퓨터에 깔려요.' : ''}</p>
         ${miss.length ? `<div class="mb4-card mb4-catch"><b>📦 켜 두었는데 아직 안 받은 앱 ${miss.length}개</b><small>${miss.map((a) => `${a.icon} ${esc(a.name)}`).join(' · ')}</small><small>4.28부터 따로 내려받는 앱이 됐어요. 적어 둔 내용은 그대로예요.</small><div class="mb4-btnrow"><button class="mb4-btn" data-fetch-all="${esc(missFolders.join(','))}">한 번에 내려받기</button></div></div>` : ''}
         <div class="mb4-legend">${badge('zero')}AI를 더 안 불러요 ${badge('low')}답마다 조금 써요 ${badge('tap')}</div>
         <h5 class="mb4-sec">🎮 묶음으로 켜기 <small>고르면 맞는 앱이 한 번에 켜져요 · 켠 뒤 하나씩 끄고 켜도 돼요</small></h5><div class="mb4-list">${BUNDLES.map((b) => { const pick = cfg().bundle; const all = pick ? pick === b.id && b.apps.every((id) => R.isOn(id)) : b.apps.every((id) => R.isOn(id)); return `<div class="mb4-item${all ? ' on' : ''}"><span class="mb4-ico" aria-hidden="true">${b.icon}</span><div class="mb4-item-t"><b>${esc(b.name)}</b><small>${esc(b.desc)}</small></div><button class="mb4-get${all ? ' on' : ''}" data-bundle="${b.id}">${all ? '켜짐' : '켜기'}</button></div>`; }).join('')}</div>

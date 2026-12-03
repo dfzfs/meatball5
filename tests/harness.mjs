@@ -8,12 +8,14 @@ const ROOT = new URL('../src/', import.meta.url).href;
 // still drive them together with the core, so keep those folders beside meatball5 when running the tests.
 export const HOMES = {"director": "meatball5-direct", "echo": "meatball5-direct", "guard": "meatball5-direct", "choices": "meatball5-talk", "dice": "meatball5-talk", "contacts": "meatball5-talk", "group": "meatball5-talk", "touch": "meatball5-talk", "news": "meatball5-world", "map": "meatball5-world", "twist": "meatball5-world", "hypno": "meatball5-world", "fate": "meatball5-world", "fortune": "meatball5-world", "music": "meatball5-world", "skills": "meatball5-game", "traits": "meatball5-game", "job": "meatball5-game", "chance": "meatball5-game", "reward": "meatball5-game", "gear": "meatball5-game", "home": "meatball5-game", "craft": "meatball5-game", "market": "meatball5-game", "loot": "meatball5-game", "infect": "meatball5-game", "quest": "meatball5-world"};
 const MAP_UI = ['citymap', 'mapgeo', 'elev'];
-const SIB = new URL('../../', import.meta.url).href;
+// 5.2: the four app bundles ship inside this repository (packs/game · world · talk · direct)
+const PACKS = new URL('../packs/', import.meta.url).href;
+export const packOf = (folder) => `${PACKS}${String(folder).replace(/^meatball5-/, '')}/`;
 export const src = (p) => {
     const m = /^apps\/([a-z]+)\.js$/.exec(p), u = /^ui\/([a-z]+)\.js$/.exec(p);
-    if (m && m[1] === 'moment') return `${SIB}meatball5-talk/moment/app.js`;
-    if (m && HOMES[m[1]]) return `${SIB}${HOMES[m[1]]}/${m[1]}.js`;
-    if (u && MAP_UI.includes(u[1])) return `${SIB}meatball5-world/ui/${u[1]}.js`;
+    if (m && m[1] === 'moment') return `${packOf('talk')}moment/app.js`;
+    if (m && HOMES[m[1]]) return `${packOf(HOMES[m[1]])}${m[1]}.js`;
+    if (u && MAP_UI.includes(u[1])) return `${packOf('world')}ui/${u[1]}.js`;
     return `${ROOT}${p}`;
 };
 

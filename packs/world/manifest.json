@@ -1,0 +1,11 @@
+{
+    "display_name": "미트볼 앱 · 세상 묶음",
+    "loading_order": 60,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "author": "Meatball",
+    "version": "1.0.1",
+    "homePage": "https://github.com/dfzfs/meatball5-world",
+    "auto_update": false
+}

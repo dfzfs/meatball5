@@ -367,6 +367,8 @@ export const missing = () => BUILTIN.filter((a) => a.ext && appCfg(a.id).on === 
 async function stExt() { try { return await import('/scripts/extensions.js'); } catch (e) { return null; } }
 // -> true when SillyTavern installed it (the app starts after a reload)
 export async function fetchApp(folder, id = '') {
+    // 5.2 a bundle that ships inside Meatball: nothing to download
+    if (PACK_DIRS[folder]) { await loadPacks().catch(() => {}); if (BUILTIN.some((a) => a.ext === folder && EXT.has(a.id))) { if (id) appCfg(id).on = true; saveCfg(); return true; } }
     const M = await stExt();
     if (!M?.installExtension || !folder) return false;
     let ok = false;
@@ -422,6 +424,7 @@ export async function setApp(id, on) {
     appCfg(id).on = !!on; saveCfg();
     let why = '';
     if (on && !engine.reg.has(id)) {
+        if (extOf(id) && !EXT.has(id)) await loadPacks().catch(() => {});   // (5.2 its bundle is still on the way)
         const def = EXT.get(id) ?? await loadBuiltin(id).catch((e) => { console.warn(`[meatball] could not load ${id}`, e); return null; });
         why = def ? plug(def) : extOf(id) ? 'not-installed' : 'load-failed';
     } else if (!on) unplug(id);
@@ -443,6 +446,35 @@ function settle() {
     chrome(cfg().on);   // the panel is the way to the apps, so it is there even before the first app is switched on
     if (engine.reg.size) { engine.touch(); engine.refresh(); kick(); } else engine.clear();
     host.changed();
+}
+
+// 5.2 the four app bundles ship inside Meatball (packs/game · world · talk · direct), so one install is enough. Their
+// code is fetched at start (no model call, nothing in the prompt): an app in them still works only once switched on.
+// A bundle that is also installed on its own (the old meatball5-* folder) is not loaded twice — whichever comes first
+// is used, the other one's apps are refused as «id-taken».
+const PACK_DIRS = { 'meatball5-game': 'game', 'meatball5-world': 'world', 'meatball5-talk': 'talk', 'meatball5-direct': 'direct' };
+const PACK_CSS = { game: 'game.css', talk: 'moment/style.css' };
+const BUNDLED = new Set();
+export const bundled = (folder) => BUNDLED.has(folder);
+let packing = null;
+export function loadPacks() {
+    return (packing ??= (async () => {
+        await new Promise((r) => setTimeout(r, 0));   // (an older separate install that is already here has pushed its apps by now)
+        for (const [folder, dir] of Object.entries(PACK_DIRS)) {
+            if (BUILTIN.some((a) => a.ext === folder && EXT.has(a.id))) continue;
+            try {
+                const base = new URL(`../../packs/${dir}/`, import.meta.url);
+                if (PACK_CSS[dir] && typeof document !== 'undefined' && !document.querySelector(`link[data-mb5-pack="${dir}"]`)) {
+                    const l = document.createElement('link');
+                    l.rel = 'stylesheet'; l.href = `${new URL(PACK_CSS[dir], base).href}?v=${VERSION}`; l.dataset.mb5Pack = dir;
+                    document.head.append(l);
+                }
+                await import(new URL('index.js', base).href);
+                BUNDLED.add(folder);
+            } catch (e) { console.warn('[meatball] app bundle', dir, e); }
+        }
+        return BUNDLED.size;
+    })());
 }
 
 // Separately installed apps join through a global queue, so the order extensions load in does not matter:
@@ -493,6 +525,7 @@ export async function boot() {
     for (const a of BUILTIN) if (appCfg(a.id).on === true) { const def = await loadBuiltin(a.id).catch(() => null); if (def) plug(def); }
     for (const def of EXT.values()) if (isOn(def.id) && !engine.reg.has(def.id)) plug(def);   // switched back on after a master-off
     openQueue();
+    loadPacks().catch(() => {});   // 5.2 the app bundles inside Meatball (packs/): fetched now, switched on only when picked
     tailRegex();
     watchDrawn(); unshow();
     settle();

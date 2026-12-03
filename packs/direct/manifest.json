@@ -1,0 +1,12 @@
+{
+    "display_name": "미트볼 앱 · 지시 묶음",
+    "loading_order": 60,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    
+    "author": "Meatball",
+    "version": "1.0.0",
+    "homePage": "https://github.com/dfzfs/meatball5-direct",
+    "auto_update": false
+}
