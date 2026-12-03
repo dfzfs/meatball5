@@ -94,11 +94,11 @@ const FAIL = { cut: '모델이 생각하느라 답을 다 못 썼어요 — 다�
 // The rule is in the prompt only while it can matter: a kind is on, no moment is running, no cool-down.
 function arm() {
     if (!S.live) return;   // stopped: nothing may come back (a picture list still loading calls this late)
-    const want = !S.active && S.cool <= 0 && ctx().getCurrentChatId?.() != null ? (cfg().must ? `${buildRule({ types: types(), freq: 'often', lang: cfg().lang, moods: sprites.moods() })}\n\n${MUST}` : buildRule({ types: types(), freq: cfg().freq, lang: cfg().lang, moods: sprites.moods() })) : '';
+    const want = !S.active && S.cool <= 0 && ctx().getCurrentChatId?.() != null ? buildRule({ types: types(), freq: cfg().freq, lang: cfg().lang, moods: sprites.moods() })   /* 5.2.2 📣 «꼭 말 걸게 하기» is gone: no reply is made to bring someone to {{user}} */ : '';
     if (want !== S.lastPut) { put(RULE, want); S.lastPut = want; }
 }
 // After a moment, the rule rests this many replies (the continuation itself counts as one). With 📣 on it never rests longer.
-const coolAfter = () => (cfg().must ? 1 : Math.max(1, Number(cfg().cool) || 0));
+const coolAfter = () => Math.max(1, Number(cfg().cool) || 0);
 function once(text) { put(ONCE, text); S.once = !!text; }
 // What the reply about to be written follows: the transcript (or choice) the person just gave, or a moment they left to the story.
 function beforeGen(type, opts, dry) {
@@ -214,7 +214,7 @@ function pill() {
     const buttons = [];
     if (!S.active && S.redo === lastIndex() && m?.extra?.mbm?.note) buttons.push(['뒷부분만 다시 쓰기', redo, false, 'undo']);
     // 📣 on, yet nobody stopped to talk to me: one small muted line in the same row (no box of its own)
-    const missed = !S.active && cfg().must && isStory(last) && !last.extra?.mbm && canCut && !buttons.length;
+    const missed = false && isStory(last) && !last.extra?.mbm && canCut && !buttons.length;
     if (canCut && (cfg().cut || missed)) buttons.push(['끼어들기', cutIn, false, 'cut']);
     sheet.pill(buttons.length || missed ? { quiet: true, notice: missed ? '이번 답에선 아무도 말을 안 걸었어요' : '', buttons } : null);
     stickers();
@@ -692,9 +692,6 @@ function menu(on) {
     });
     box.insertAdjacentHTML('beforeend', '<div id="mbm-past" class="list-group-item flex-container flexGap5 interactable" tabindex="0"><span>💬</span><span>지난 대화</span></div>');
     document.getElementById('mbm-past').addEventListener('click', pastTalks);
-    const mustText = () => `꼭 말 걸게 하기: ${cfg().must ? '켜짐 ✓' : '꺼짐'}`;
-    box.insertAdjacentHTML('beforeend', `<div id="mbm-must" class="list-group-item flex-container flexGap5 interactable" tabindex="0" title="켜 두면 다음 답들마다 누군가 나한테 말을 걸고 멈춰요"><span>📣</span><span>${mustText()}</span></div>`);
-    document.getElementById('mbm-must').addEventListener('click', (e) => { e.stopPropagation(); cfg().must = !cfg().must; ctx().saveSettingsDebounced(); S.lastPut = null; arm(); document.querySelector('#mbm-must span:last-child').textContent = mustText(); toast(cfg().must ? '이제 다음 답들마다 누군가 말을 걸어요. 다시 누르면 꺼져요.' : '꼭 말 걸게 하기를 껐어요.'); });
 }
 
 export { pastTalks };

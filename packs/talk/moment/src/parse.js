@@ -79,9 +79,11 @@ const KIND = {
     call: 'call: {{user}}\'s phone rings and {{user}} would pick up (write the caller\'s first words)',
     roll: 'roll: {{user}} attempts something that could fail',
 };
+// 5.2.2 never a quota: the story is not bent toward {{user}} to make a moment — a block only where the story itself got there
+const NO_STEER = 'Never steer the story toward {{user}} to make such a point: do not have characters turn to {{user}}, ask {{user}} things, text or call {{user}}, or set up decisions just so a block can be used. Let the scene go where it would go anyway.';
 const FREQ = {
-    rare: 'Use a block only at moments that matter: an emotional turn, a request, an invitation, a confrontation, a real fork. Most replies have none.',
-    often: 'Use a block whenever such a point occurs.',
+    rare: `Use a block only at moments that matter: an emotional turn, a request, an invitation, a confrontation, a real fork. Most replies have none. ${NO_STEER}`,
+    often: `Use a block when such a point comes up in the story on its own. Many replies have none, and that is fine. ${NO_STEER}`,
 };
 // The standing rule sent with every story reply while the extension is armed. -> '' when no kind is on
 const LANG = { story: 'in the language of the story', en: 'in English, whatever language the story itself is written in', ja: 'in Japanese (日本語), whatever language the story itself is written in', ko: 'in Korean (한국어), whatever language the story itself is written in' };
@@ -276,7 +278,7 @@ export const MARK_RULE = [
     '[Interjection points — do not stop for them]',
     'Write the reply in full, as usual, including {{user}}\'s part.',
     `While writing: when another character directly asks {{user}} something, invites {{user}}, hands {{user}} something, or leaves {{user}} a real choice, put the token ${HOOK} at the very end of that paragraph.`,
-    'At most 3 per reply, only where a different answer from {{user}} would change what follows, never on the last paragraph. The token is not part of the story: never mention it, and write on as if it were not there.',
+    'At most 3 per reply, only where a different answer from {{user}} would change what follows, never on the last paragraph. Many replies have none: never add such a moment just to place a token. The token is not part of the story: never mention it, and write on as if it were not there.',
 ].join('\n');
 const HOOK_RE = /[ \t]*\[\[!\]\]/g;
 export const stripHooks = (text) => String(text ?? '').replace(HOOK_RE, '');
