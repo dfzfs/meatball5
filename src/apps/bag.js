@@ -3,6 +3,7 @@
 // belongs to whichever app asks for its key). Its screen is the inventory grid of src/ui/bag.js. No model call of its own.
 import { clip } from '../core/text.js';
 import { normName } from '../core/world.js';
+import { storyHours } from '../core/clock.js';
 import { modsIn } from '../core/traitlist.js';
 import { esc } from '../ui/kit.js';
 import * as BAG from '../ui/bag.js';
@@ -58,7 +59,7 @@ function paired(S, i, k, name, made) {
     return false;
 }
 const JUMP = /\+\s*(?:\d+|\?)\s*(?:d|w|mo|y)/i;
-const hoursIn = (v) => { const t = String(v).toLowerCase(), g = (re) => { const m = t.match(re); return m ? +m[1] : 0; }; return g(/\+\s*(\d+)\s*w/) * 168 + g(/\+\s*(\d+)\s*d/) * 24 + g(/\+\s*(\d+)\s*h/) + g(/\+\s*(\d+)\s*m(?:in)?\b/) / 60; };
+const hoursOf = (v) => { const h = storyHours(v); return h ? Math.min(h, 24 * 30) : JUMP.test(String(v)) ? 24 : 0; };   // 5.1.1 as the scene counts
 // kept cold: switched on by hand, or a 🏠 거처 with a fridge and power (heard from its own lines while adding up;
 // power starts as 🌍 says it is now)
 const cold = (S, env) => env?.cfg?.cold === true || (!!S.fridge && S.power !== false);
@@ -87,7 +88,7 @@ export default {
         if ((k === 'got' || k === 'lost') && !hand && (!derived || MADE.test(v)) && paired(S, i, k, itemOf(v).name, !!derived)) return;
         S.kg ??= {}; S.age ??= {}; S.bad ??= {}; S.clock ??= 0;
         if (k === 'time') {
-            if (JUMP.test(String(v))) S.clock += 24 * 7; else S.clock += Math.min(hoursIn(v), 72);
+            S.clock += hoursOf(v);
             if (!cold(S, env)) for (const x of S.items) { const key = x.toLowerCase(); if (S.age[key] != null && !S.bad[key] && S.clock - S.age[key] >= SPOIL_H) S.bad[key] = true; }
             return;
         }

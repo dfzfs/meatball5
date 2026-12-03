@@ -71,6 +71,8 @@ export function namedDate(text, year) {
     return utc(p.y ?? okYear(year), p.m, p.d ?? PART_DAY[p.part]).getTime();
 }
 // "+4d morning", "+?mo noon", "+20min", "next day" -> { days, hrs, fuzzy, tod, date }
+// 5.1.1 how many story hours a «time» line moves on (+4d = 96, +20h = 20, «a few days» = 48): one answer for every app's own clock
+export function storyHours(v) { const t = readTime(v); return t.days * 24 + t.hrs + (t.fuzzy ? (FUZZY_NOM[t.fuzzy] ?? 0) * 24 : 0); }
 function readTime(v) {
     let s = String(v ?? ''), days = 0, hrs = 0, fuzzy = '';
     s = s.replace(/\+\s*(\d+)\s*(min|mins|minutes?|m|h|hrs?|hours?)\b/gi, (_a, n, u) => { hrs += /^m/i.test(u) ? Math.min(+n, 6000) / 60 : Math.min(+n, 240); return ' '; });
