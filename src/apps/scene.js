@@ -18,7 +18,7 @@ export default {
     cost: 'low',
     desc: '지금 언제 · 어디서 · 누구와 무슨 일인지 한눈에 요약해 두고, AI가 헷갈리지 않게 알려 줘요.',
     keys: [
-        { id: 'time', line: 'time: +20min / +3h / +2d / +?d +?w +?mo (count unknown) and/or dawn|morning|noon|afternoon|evening|night|midnight' },
+        { id: 'time', line: 'time: +20min / +3h / +2d / +?d +?w +?mo (only when the text says days or weeks went by without a number; a walk or a trip within the day is hours) and/or dawn|morning|noon|afternoon|evening|night|midnight' },
         { id: 'date', line: 'date: a date, weekday or season the text names' },
         { id: 'loc', line: 'loc: big place > smaller place > room' },
         { id: 'with', line: 'with: =Name, Name (all present) or +Name / -Name or =none' },
