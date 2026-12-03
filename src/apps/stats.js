@@ -16,7 +16,7 @@ const SYMPTOM = {
     hunger: ['stomach growling, hard to focus', 'irritable and shaky from hunger'], mood: ['quiet and sharp-tongued', 'about to break down over small things'],
     stress: ['tense, snaps easily', 'at the end of their rope'], mana: ['spells come slow', 'nothing left to cast'],
 };
-const FIGHT = /\b(?:fight|fought|attack|attacked|strike|struck|slash|stab|punch|kick|hit|wound|wounded|damage|defeat|defeated|kill|killed|slay|slew|battle|blow|bite|bit|claw|shot|cast)\b|싸우|싸움|공격|베었|찔|때렸|맞았|물렸|쓰러뜨|처치|해치웠|물리쳤|피해|상처|전투|주문을/i;
+const FIGHT = /\b(?:fight|fought|attack|attacked|strike|struck|slash|stab|punch|kick|hit|wound|wounded|damage|defeat|defeated|kill|killed|slay|slew|battle|blow|bite|bit|claw|shot|cast)\b|싸우|싸운|싸움|공격|베었|베어|벤다|찔|때렸|맞았|물렸|쓰러뜨|처치|해치웠|물리쳤|피해|상처|전투|주문을|휘둘|내려치|내려쳤|맞서|덤벼|긁|할퀴|쐈|쏘았/i;   // (5.1.1 the Korean forms a story uses: 휘둘러 · 내려친다 · 베어)
 // «took 20 damage» -> 20 · «heavy» -> 30 · «took damage» (no number) -> 10 · «knocked out» -> all but 5
 export function hurtOf(v) {
     const t = String(v).toLowerCase();

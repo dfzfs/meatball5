@@ -49,7 +49,7 @@ const FEEL = [
 const EMO = { happy: ['😊', '기쁨'], calm: ['😌', '편안'], shy: ['😳', '창피'], fear: ['😨', '두려움'], angry: ['😠', '화남'], sad: ['😢', '슬픔'], tired: ['😩', '지침'], hurt: ['🤕', '아픔'] };
 const STRONG = /\b(?:very|so|extremely|deeply|utterly|completely|really|badly|terribly)\b|너무|아주|몹시|엄청|완전|극도/i;
 const MILD = /\b(?:a little|slightly|a bit|somewhat|mildly)\b|조금|약간|살짝/i;
-const CUE = /feel|felt|fluster|shy|flush|touched|grateful|thank|hope|jealous|longing|miss|disappoint|frustrat|regret|hesita|conflicted|쑥스|수줍|붉|달아오|고마|질투|그리|서운|답답|후회|망설|embarrass|ashamed|scared|afraid|fear|panic|angry|furious|annoyed|sad|cry|cried|tears|lonely|anxious|nervous|worried|exhaust|worn out|drained|hurt|pain|guilt|happy|joy|glad|proud|relie|calm|relax|excit|thrill|love|bored|confus|blush|tremb|laugh|smile|sob|sigh|창피|부끄|무서|두려|겁|화가|짜증|슬프|울|외로|불안|걱정|지쳤|지침|녹초|아파|죄책|기쁘|행복|신나|뿌듯|안도|편안|설레|두근|지루|당황|한숨|웃/i;
+const CUE = /feel|felt|fluster|shy|flush|touched|grateful|thank|hope|jealous|longing|miss|disappoint|frustrat|regret|hesita|conflicted|쑥스|수줍|붉|달아오|고마|질투|그리|서운|답답|후회|망설|embarrass|ashamed|scared|afraid|fear|panic|angry|furious|annoyed|sad|cry|cried|tears|lonely|anxious|nervous|worried|exhaust|worn out|drained|hurt|pain|guilt|happy|joy|glad|proud|relie|calm|relax|excit|thrill|love|bored|confus|blush|tremb|laugh|smile|sob|sigh|창피|부끄|무서|두려|겁|화가|짜증|슬프|울|외로|불안|걱정|지쳤|지침|녹초|아파|죄책|기쁘|행복|신나|뿌듯|안도|편안|설레|두근|지루|당황|한숨|웃|놀라|놀랐|놀란|surpris|startl|shock|stunned|긴장|떨리|떨렸|미안|안심|억지/i;
 
 // «very embarrassed | tripped in front of everyone» -> a piece, or null (a word that is no feeling)
 export function pieceOf(v, mods = {}) {
