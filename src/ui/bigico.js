@@ -8,6 +8,7 @@ import { esc } from '../core/text.js';
 import { li, STROKE } from './lico.js';
 import { tintOf, PLAIN } from './tint.js';
 import * as PX from './px.js';
+import { has as hasLi } from './lico.js';
 
 // 설정 › 아이콘: 「색 아이콘」 (the default; old «pic» too) · 「선만」 (line) · 「이모지」. Things only — the frame stays line.
 export const colorOn = () => { try { const v = cfg().icons; return v !== 'emoji' && v !== 'line'; } catch (e) { return false; } };
@@ -116,3 +117,8 @@ export function chipLine(text, appLi = '', px = 13) {
     if (!name) return '';
     return `${esc(hold)}${tinted(name, px)}<span>${esc(rest)}</span>`;
 }
+
+// 5.1 a gauge's own emoji -> its line drawing in colour (「색 아이콘」 only; an emoji with no drawing stays as it is)
+const GAUGE_LI = { '❤️': 'heart', '❤': 'heart', '💗': 'heart', '🩸': 'heart', '⚡': 'zap', '⚡️': 'zap', '🔷': 'sparkles', '💙': 'sparkles', '✨': 'sparkles', '🌙': 'moon', '😴': 'moon', '💤': 'moon',
+    '🍞': 'utensils', '🍗': 'utensils', '🍚': 'utensils', '🧸': 'utensils', '💧': 'droplet', '🧠': 'brain', '😊': 'smile', '🙂': 'smile', '☀️': 'sun', '🔥': 'flame', '🛡': 'shield', '🛡️': 'shield', '⭐': 'star', '💎': 'gem', '🛏': 'bed', '🛏️': 'bed', '🫧': 'sparkles', '🫂': 'users', '🤝': 'heart-handshake' };
+export const gaugeIco = (e, px = 14) => { const n = GAUGE_LI[e] ?? GAUGE_LI[String(e).replace(/️/g, '')]; return colorOn() && n && hasLi(n) ? tinted(n, px) : esc(e); };

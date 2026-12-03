@@ -6,6 +6,7 @@ import { clip } from '../core/text.js';
 import { withMoves } from '../core/names.js';
 import { plain, spendPlain, stamped, spendStamped } from '../core/once.js';
 import { esc, card, bar, hint, acts, empty, pill, face } from '../ui/kit.js';
+import { gaugeIco } from '../ui/bigico.js';
 
 const START = { a: 20, t: 20 };
 const MOVE = { closer: [4, 2], back: [-3, -1], wavering: [0, -1], crack: [-2, -4], clash: [-3, -3], same: [0, 0] };   // [affection, trust]
@@ -100,7 +101,7 @@ export default {
             const lv = levelOf(d.a), mine = S.d[`${me}>${n}`], tie = tieOf(n), lover = LOVER.test(tie) && !BREAK.test(tie), wed = WED.test(tie);
             const kind = lover ? (wed ? '' : 'propose') : 'confess';
             return card(`${face(n)} <span data-trc="name">${esc(n)}</span> ${pill(lv[1], lv[2])}${d.j >= 30 ? pill('질투 중', 'bad') : ''}${lover ? pill(wed ? '💍' : '💞', 'love') : ''}`, `
-                <div class="mb4-gauges one"><div class="mb4-gauge"><span>💗 애정</span>${bar(d.a, 'good')}<b>${d.a}</b></div><div class="mb4-gauge"><span>🤝 신뢰</span>${bar(d.t, 'mid')}<b>${d.t}</b></div>${d.j ? `<div class="mb4-gauge"><span>🔥 질투</span>${bar(d.j, 'bad')}<b>${d.j}</b></div>` : ''}</div>
+                <div class="mb4-gauges one"><div class="mb4-gauge"><span>${gaugeIco('💗')} 애정</span>${bar(d.a, 'good')}<b>${d.a}</b></div><div class="mb4-gauge"><span>${gaugeIco('🤝')} 신뢰</span>${bar(d.t, 'mid')}<b>${d.t}</b></div>${d.j ? `<div class="mb4-gauge"><span>🔥 질투</span>${bar(d.j, 'bad')}<b>${d.j}</b></div>` : ''}</div>
                 ${mine ? `<small class="mb4-dim">내가 이 사람에게: 애정 ${mine.a} · 신뢰 ${mine.t}</small>` : ''}
                 ${d.hist.length ? `<div class="mb4-chips" style="margin-top:6px">${d.hist.slice(-5).reverse().map((h) => `<span class="mb4-chip">${esc(h.why)} ${h.da > 0 ? `+${h.da}` : h.da < 0 ? h.da : '±0'}</span>`).join('')}</div>` : ''}
                 <div class="mb4-btnrow tight">${kind ? `<button class="mb4-btn ghost sm" data-act="card" data-v="${kind}|${esc(n)}">${kind === 'confess' ? '💌 고백' : '💍 청혼'} <small>${yesChance(d, kind) ? `${yesChance(d, kind)}%` : '아직 일러요'}</small></button>` : ''}${lover ? `<button class="mb4-btn ghost sm" data-act="card" data-v="breakup|${esc(n)}">💔 이별</button>` : ''}</div>`);

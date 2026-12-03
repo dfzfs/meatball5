@@ -35,6 +35,8 @@ TINT.soup = TINT['cooking-pot'] = TINT['bowl-chopsticks'] = TINT.utensils = C.or
 TINT.beer = TINT.popsicle = TINT.banana = C.gold;
 TINT.bed = TINT.shirt = C.sky;
 TINT.mountain = TINT.motorbike = TINT.car = C.steel;
+// gauges next to their bar (❤️ 체력 · ⚡ 기운 · 🌙 졸림 …)
+TINT.zap = C.gold; TINT.moon = C.purple; TINT.brain = C.pink; TINT.smile = C.gold; TINT.sun = C.orange; TINT.activity = C.red; TINT.star = C.gold;
 TINT.flame = C.orange; TINT.flashlight = C.gold; TINT.trash = C.gray; TINT.book_open = C.blue; TINT['book-open'] = C.blue;
 // any other thing: a warm neutral, so an unknown name still sits with the rest
 export const PLAIN = C.cream;

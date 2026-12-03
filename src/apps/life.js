@@ -6,6 +6,7 @@ import { cueOr } from '../core/cadence.js';
 import { withMoves } from '../core/names.js';
 import { modsIn } from '../core/traitlist.js';
 import { esc, card, bar, hint, acts } from '../ui/kit.js';
+import { gaugeIco } from '../ui/bigico.js';
 
 // id, name, icon, drain per hour, word for the note, [low, very low] symptoms, what refills it (shown as a tip)
 const NEEDS = [
@@ -96,7 +97,7 @@ export default {
     },
     hud(S, env) { const L = live(env); if (!L.length) return []; const n = L.slice().sort((a, b) => S[a.id] - S[b.id])[0]; return S[n.id] <= 50 ? [`${n.icon} ${Math.round(S[n.id])}`] : []; },
     chip: ({ k }) => (k === 'ate' ? '🍞 먹음' : k === 'slept' ? '😴 잠' : k === 'washed' ? '🫧 씻음' : ''),
-    widget: (S, env) => { const m = mood(S, env); return `<div class="mb4-gauges">${live(env).map((n) => `<div class="mb4-gauge"><span>${n.icon} ${n.name}</span><span class="mb4-meter"><i class="${tone(S[n.id])}" style="width:${Math.round(S[n.id])}%"></i></span><b>${Math.round(S[n.id])}</b></div>`).join('')}</div><div class="mb4-row"><span class="mb4-row-k">${m.face} 컨디션</span><span class="mb4-row-v">${m.word}</span></div>`; },
+    widget: (S, env) => { const m = mood(S, env); return `<div class="mb4-gauges">${live(env).map((n) => `<div class="mb4-gauge"><span>${gaugeIco(n.icon)} ${n.name}</span><span class="mb4-meter"><i class="${tone(S[n.id])}" style="width:${Math.round(S[n.id])}%"></i></span><b>${Math.round(S[n.id])}</b></div>`).join('')}</div><div class="mb4-row"><span class="mb4-row-k">${m.face} 컨디션</span><span class="mb4-row-v">${m.word}</span></div>`; },
     widgetTitle: '생활',
     render(el, api) {
         const S = api.state(), env = api.env, cfg = api.cfg, sc = env.peek('scene'), m = mood(S, env);
@@ -105,7 +106,7 @@ export default {
         const left = (n) => { const sp = Number(cfg.speed) || 1; if (n.id === 'social' && S.co > 0) return '함께 있어서 차는 중'; const h = (S[n.id] - LOW) / (n.rate * sp); return h <= 0 ? '지금 부족해요' : h >= 48 ? '이틀 넘게 괜찮아요' : `약 ${h < 1 ? '1시간 안' : `${Math.round(h)}시간 뒤`}에 부족해져요`; };
         el.innerHTML = `${sc ? '' : card('', '🧭 장면을 켜야 시간이 흘러요. 지금은 먹고 자고 씻은 것만 세요.', 'warn')}
         <div class="mb4-hero mb4-center"><div class="mb4-hero-n">${m.face}</div><div class="mb4-big">${m.word}</div><small>컨디션 ${m.n} · ${worst && S[worst.id] <= 50 ? `${worst.icon} ${esc(worst.tip)}가 필요해요` : '부족한 게 없어요'}</small></div>
-        ${card('', L.length ? `<div class="mb4-gauges one">${L.map((n) => `<div class="mb4-gauge"><span>${n.icon} ${n.name}</span>${bar(S[n.id], tone(S[n.id]))}<b>${Math.round(S[n.id])}</b></div><small class="mb4-dim">${esc(left(n))}</small>`).join('')}</div>` : hint('켜 둔 욕구가 없어요.'))}
+        ${card('', L.length ? `<div class="mb4-gauges one">${L.map((n) => `<div class="mb4-gauge"><span>${gaugeIco(n.icon)} ${n.name}</span>${bar(S[n.id], tone(S[n.id]))}<b>${Math.round(S[n.id])}</b></div><small class="mb4-dim">${esc(left(n))}</small>`).join('')}</div>` : hint('켜 둔 욕구가 없어요.'))}
         ${worst && S[worst.id] <= 50 ? `<div class="mb4-btnrow"><button class="mb4-btn sm" data-act="say" data-v="${esc(worst.say)}">✍️ 「${esc(worst.say)}」 입력창에 적기</button></div>` : ''}
         <details class="mb4-card mb4-edcard"><summary>✏️ 직접 넣기</summary><div class="mb4-btnrow"><button class="mb4-btn ghost sm" data-act="fix" data-v="ate=직접 넣음">🍞 먹었어요</button><button class="mb4-btn ghost sm" data-act="fix" data-v="ate=snack">🍪 간식</button><button class="mb4-btn ghost sm" data-act="fix" data-v="slept=8h">😴 푹 잤어요</button><button class="mb4-btn ghost sm" data-act="fix" data-v="slept=nap">💤 낮잠</button><button class="mb4-btn ghost sm" data-act="fix" data-v="washed=직접 넣음">🫧 씻었어요</button></div></details>
         <details class="mb4-card mb4-edcard"><summary>⚙️ 빠르기 · 쓸 욕구</summary><div class="mb4-btnrow tight">${SPEEDS.map(([x, n]) => `<button class="mb4-btn ${(Number(cfg.speed) || 1) === x ? '' : 'ghost '}sm" data-act="speed" data-v="${x}">${n}</button>`).join('')}</div>

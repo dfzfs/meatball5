@@ -3,6 +3,7 @@
 // each with a symptom the story shows and a dice penalty (-1 / -2); status tags ("sprained ankle", "blessed") that
 // last a set time and may carry a dice modifier. The dice app reads all of this (read-only) for its breakdown.
 import { esc, card, bar, hint, acts, val } from '../ui/kit.js';
+import { gaugeIco } from '../ui/bigico.js';
 
 const DEFAULT = [{ key: 'hp', name: '체력', icon: '❤️', max: 100, start: 100 }, { key: 'energy', name: '기운', icon: '⚡', max: 100, start: 80 }];
 const bars = (env) => (Array.isArray(env.store.bars) && env.store.bars.length ? env.store.bars : DEFAULT);
@@ -92,12 +93,12 @@ export default {
     },
     hud: (S, env) => bars(env).slice(0, 2).map((b) => `${b.icon} ${S.v[b.key] ?? b.max}`),
     chip({ k, v }, env) { if (k === 'tag') { const t = tagOf(v); return t.off ? `🏷 −${t.name}` : `🏷 ${t.name}`; } const x = parse(v), b = bars(env).find((y) => y.key.toLowerCase() === x?.key); return b ? `${b.icon} ${x.sign === '=' ? `= ${x.n}` : `${x.sign === '-' ? '−' : '+'}${x.n}`}` : ''; },
-    widget: (S, env) => `<div class="mb4-gauges">${bars(env).map((b) => { const n = S.v[b.key] ?? b.max; return `<div class="mb4-gauge"><span>${b.icon} ${esc(b.name)}</span>${bar(n / b.max * 100, tone(n / b.max * 100))}<b>${n}</b></div>`; }).join('')}</div>`,
+    widget: (S, env) => `<div class="mb4-gauges">${bars(env).map((b) => { const n = S.v[b.key] ?? b.max; return `<div class="mb4-gauge"><span>${gaugeIco(b.icon)} ${esc(b.name)}</span>${bar(n / b.max * 100, tone(n / b.max * 100))}<b>${n}</b></div>`; }).join('')}</div>`,
     render(el, api) {
         const S = api.state(), st = api.store, B = bars(api.env);
         const tags = S.tags ?? [];
         el.innerHTML = `${tags.length ? card('🏷 지금 붙어 있는 상태', tags.map((t) => `<div class="mb4-row"><span class="mb4-row-k">${esc(t.name)}</span><span class="mb4-row-v">${t.left != null ? `${t.left >= 24 ? `${Math.ceil(t.left / 24)}일` : `${Math.ceil(t.left)}시간`} 남음` : '끝날 때까지'}${t.dice ? ` · 🎲 ${t.dice > 0 ? '+' : ''}${t.dice}` : ''}</span><button class="mb4-x" data-act="untag" data-v="${esc(t.name)}" aria-label="떼기">✕</button></div>`).join('')) : ''}
-        ${card('', `<div class="mb4-gauges one">${B.map((b) => { const n = S.v[b.key] ?? b.max; return `<div class="mb4-gauge"><span>${b.icon} ${esc(b.name)}</span>${bar(n / b.max * 100, tone(n / b.max * 100))}<b>${n}<small>/${b.max}</small></b>
+        ${card('', `<div class="mb4-gauges one">${B.map((b) => { const n = S.v[b.key] ?? b.max; return `<div class="mb4-gauge"><span>${gaugeIco(b.icon)} ${esc(b.name)}</span>${bar(n / b.max * 100, tone(n / b.max * 100))}<b>${n}<small>/${b.max}</small></b>
             <span class="mb4-btnrow tight mb4-edonly"><button class="mb4-btn ghost sm" data-act="adj" data-v="${esc(b.key)}=-10">−10</button><button class="mb4-btn ghost sm" data-act="adj" data-v="${esc(b.key)}=+10">＋10</button></span></div>`; }).join('')}</div>`)}
         <details class="mb4-card mb4-edcard"><summary>🏷 상태 붙이기</summary>
             <div class="mb4-btnrow"><input class="mb4-input" data-f="tag" maxlength="40" placeholder="예: 발목 삠"><input class="mb4-input mb4-short" data-f="tagd" maxlength="5" placeholder="3d · 6h"><input class="mb4-input mb4-short" data-f="tagm" type="number" min="-3" max="3" placeholder="🎲±"><button class="mb4-btn" data-act="tag">붙이기</button></div>
