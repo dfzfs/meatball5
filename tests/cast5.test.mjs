@@ -32,3 +32,22 @@ test('roster: an older chat seeded with the card title gets the card\'s characte
     t.md.roster.names = ['작은 빵집'];   // taken off by hand afterwards: stays off
     assert.deepEqual(t.E.roster(), ['작은 빵집']);
 });
+
+test('roster: like SillyTavern, cast() gives the card title — the card\'s character still starts the roster (5.1.1)', async () => {
+    const { cardCast } = await import(src('core/roster.js'));
+    const t = await setup({ apps: ['scene', 'people'], chat: chatOf([{ user: '안녕하세요' }], '작은 빵집'), user: '하나', char: '작은 빵집' });
+    t.E.host.cast = () => ['작은 빵집'];
+    t.E.host.cardCast = () => cardCast('{{char}}: 윤보라, 27세.', '작은 빵집');
+    assert.deepEqual(t.E.roster(), ['보라']);
+});
+
+test('roster: a 5.1.0 chat seeded with only the title (cast already marked) gets the character once more (5.1.1)', async () => {
+    const { cardCast } = await import(src('core/roster.js'));
+    const t = await setup({ apps: ['scene', 'people'], chat: chatOf([{ user: '안녕' }], '작은 빵집'), user: '하나', char: '작은 빵집' });
+    t.md.roster = { v: 1, names: ['작은 빵집'], seed: 'card', cast: 1 };
+    t.E.host.cast = () => ['작은 빵집'];
+    t.E.host.cardCast = () => cardCast('{{char}}: 윤보라, 27세.', '작은 빵집');
+    assert.deepEqual(t.E.roster(), ['작은 빵집', '보라']);
+    t.md.roster.names = ['작은 빵집'];
+    assert.deepEqual(t.E.roster(), ['작은 빵집']);
+});

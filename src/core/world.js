@@ -85,7 +85,7 @@ const ASK = {
     money: '"money":{"unit":"the money word of this world","pay":what the lowest work pays for one hour, a plain number in that money}',
     jobs: '"jobs":[{"name":"a line of everyday work that exists here","icon":"one emoji","titles":["10 job titles, lowest to highest"]}] (6 of them)',
     classes: '"classes":[{"name":"an adventuring class or path here","icon":"one emoji","main":"STR|DEX|INT|VIT","skills":[{"name":"skill","lv":1,"mp":3}]}] (4-6, four skills each at levels 1, 3, 6, 10)',
-    skills: '"skills":[{"name":"a skill special to this world","icon":"one emoji","words":["2-5 words for doing it"]}] (0-4)',
+    skills: '"skills":[{"name":"a skill special to this world","icon":"one emoji","words":["4-8 short words or word stems for doing it — in the story\'s language AND in English (e.g. \"수리\", \"repair\", \"tinker\")"]}] (0-4)',
     materials: '"materials":[{"name":"a raw material one can gather here","icon":"one emoji","kind":"wood|stone|fiber|soil|food|water|ore|special","where":"short"}] (10-14)',
     recipes: '"recipes":[{"name":"a thing one can make from those materials","icon":"one emoji","kind":"tool|spot|food|item","spot":"fire|roof|field|pen|bench (only when kind is spot)","needs":{"material":count},"at":"fire|bench or empty","boosts":["materials this tool gathers more of"]}] (12-16; early ones from raw materials only)',
     crops: '"crops":[{"name":"a crop that grows here","icon":"one emoji","days":days to grow,"regrow":days to grow again or 0}] (5-8)',
@@ -134,7 +134,7 @@ export function cleanPart(s, v) {
             const c = list(v, 6).map((x) => ({ name: clip(x?.name, 12), icon: icon(x?.icon, '⚔'), main: ['STR', 'DEX', 'INT', 'VIT'].includes(x?.main) ? x.main : 'STR', skills: list(x?.skills, 6).map((k) => ({ name: clip(k?.name, 14), lv: num(k?.lv, 1, 50, 1), mp: num(k?.mp, 0, 99, 5) })).filter((k) => k.name) })).filter((x) => x.name && x.skills.length);
             return c.length >= 2 ? c : null;
         }
-        case 'skills': return list(v, 4).map((k) => ({ name: clip(k?.name, 12), icon: icon(k?.icon, '✨'), words: list(k?.words, 6).map((w) => clip(w, 16)).filter(Boolean) })).filter((k) => k.name);
+        case 'skills': return list(v, 4).map((k) => ({ name: clip(k?.name, 12), icon: icon(k?.icon, '✨'), words: list(k?.words, 10).map((w) => clip(w, 16)).filter(Boolean) })).filter((k) => k.name);
         case 'materials': { const m = list(v, 16).map((r) => ({ name: clip(r?.name, 14), icon: icon(r?.icon, '📦'), kind: clip(r?.kind, 8) || 'special', where: clip(r?.where, 20) })).filter((r) => r.name); return m.length >= 5 ? m : null; }
         case 'recipes': {
             const r = list(v, 18).map((x) => ({ name: clip(x?.name, 14), icon: icon(x?.icon, '🔨'), kind: ['tool', 'spot', 'food', 'item'].includes(x?.kind) ? x.kind : x?.kind === 'building' ? 'spot' : 'item', ...(['fire', 'roof', 'field', 'pen', 'bench'].includes(x?.spot) ? { spot: x.spot } : {}), at: ['fire', 'bench'].includes(x?.at) ? x.at : '', needs: Object.fromEntries(Object.entries(x?.needs ?? {}).map(([k, n]) => [clip(k, 14), num(n, 1, 99, 1)]).slice(0, 4)), boosts: list(x?.boosts, 4).map((b) => clip(b, 14)).filter(Boolean) })).filter((x) => x.name && Object.keys(x.needs).length);

@@ -49,6 +49,14 @@ export const load = (S) => Math.round((S?.items ?? []).reduce((a, x) => a + kgOf
 export const carryMax = (env) => { let n = Number(env?.cfg?.cap) || 20; try { n += modsIn(env).carry + Number(env?.peek?.('gear')?.carry ?? 0); } catch (e) { /* plain */ } return Math.max(1, n); };
 const FRESH = /meat|fish|milk|egg|cream|berry|berries|fruit|salad|sandwich|고기|생선|우유|달걀|계란|크림|열매|딸기|과일|샐러드|샌드위치|회\b|두부|나물/i;
 const SPOIL_H = 48;
+const MADE = /\|\s*made\s*$/i;
+function paired(S, i, k, name, made) {
+    if (S._pr?.i !== i) S._pr = { i, m: {}, r: {} };
+    const key = `${k}:${normName(name)}`, mine = made ? S._pr.m : S._pr.r, other = made ? S._pr.r : S._pr.m;
+    if (other[key] > 0) { other[key]--; return true; }
+    mine[key] = (mine[key] ?? 0) + 1;
+    return false;
+}
 const JUMP = /\+\s*(?:\d+|\?)\s*(?:d|w|mo|y)/i;
 const hoursIn = (v) => { const t = String(v).toLowerCase(), g = (re) => { const m = t.match(re); return m ? +m[1] : 0; }; return g(/\+\s*(\d+)\s*w/) * 168 + g(/\+\s*(\d+)\s*d/) * 24 + g(/\+\s*(\d+)\s*h/) + g(/\+\s*(\d+)\s*m(?:in)?\b/) / 60; };
 // kept cold: switched on by hand, or a 🏠 거처 with a fridge and power (heard from its own lines while adding up;
@@ -70,11 +78,13 @@ export default {
         { id: 'lost', line: 'lost: thing used up, eaten, given, sold, broken or taken (×2 for several)' },
     ],
     watch: ['time', 'home'],
-    rules: (env) => [`got and lost are only about ${env.user || 'the user character'}'s own belongings${env.who?.others?.length ? ` (or, starting with the name and >, ${env.who.others.join(', ')}'s)` : ''}, not money. One line per thing; a thing named again is the same thing.`],
+    rules: (env) => [`got and lost are only about ${env.user || 'the user character'}'s own belongings${env.who?.others?.length ? ` (or, starting with the name and >, ${env.who.others.join(', ')}'s)` : ''}, not money. One line per thing; a thing named again is the same thing. Things gathered, picked, chopped, caught, dug up or found and kept are got too (materials count).`],
     // a list of names (other apps read it so); counts, givers, weights and ages sit beside it
     start: (env) => ({ items: [...(env.store.startItems ?? env.peekStore?.('wallet')?.startItems ?? [])], qty: {}, gift: {}, kg: {}, age: {}, bad: {}, clock: 0, power: (() => { try { return env.world?.('utilities')?.power !== false; } catch (e) { return true; } })() }),
     check: ({ v }) => String(v).length <= 80,
-    reduce(S, { k, v }, env) {
+    reduce(S, { k, v, i, derived, hand }, env) {
+        // 5.1.1 a thing made (🔨 «| made») and the reader's own got/lost for that same making in the same reply: once
+        if ((k === 'got' || k === 'lost') && !hand && (!derived || MADE.test(v)) && paired(S, i, k, itemOf(v).name, !!derived)) return;
         S.kg ??= {}; S.age ??= {}; S.bad ??= {}; S.clock ??= 0;
         if (k === 'time') {
             if (JUMP.test(String(v))) S.clock += 24 * 7; else S.clock += Math.min(hoursIn(v), 72);
