@@ -70,7 +70,7 @@ export const PX_ROWS = [
     ['💾', '플로피 usb 메모리 저장장치 floppy disk'], ['💿', 'cd 시디 음반 disc'], ['📀', 'dvd'], ['📼', '비디오테이프 카세트테이프 카세트 cassette videotape'], ['🧻', '청테이프 덕트테이프 박스테이프 절연테이프 테이프 휴지 두루마리 duct tape toilet paper'], ['😷', '마스크 방진마스크 방독면 mask gas mask'], ['🎧', '헤드폰 이어폰 headphones earphones'],
     ['🎤', '마이크 microphone mic'], ['📻', '라디오 radio'], ['📺', '텔레비전 티비 tv television'], ['🎮', '게임기 게임패드 컨트롤러 game console controller'], ['🕹', '조이스틱 joystick'],
     ['🔋', '배터리 건전지 battery'], ['🪫', '방전배터리 low battery'], ['🔌', '충전기 플러그 케이블 charger plug cable'], ['💡', '전구 램프 bulb lamp'], ['🔦', '손전등 랜턴 flashlight lantern'],
-    ['🕯', '양초 초 candle'], ['🪔', '등잔 oil lamp'], ['🏮', '등롱 초롱 paper lantern'], ['⌚', '손목시계 시계 watch'], ['⏰', '알람시계 자명종 alarm clock'], ['⏳', '모래시계 hourglass'],
+    ['🕯', '양초 초 candle'], ['🪔', '등잔 oil lamp'], ['🏮', '등롱 초롱 등불 등잔 호롱불 랜턴 paper lantern lantern'], ['⌚', '손목시계 시계 watch'], ['⏰', '알람시계 자명종 alarm clock'], ['⏳', '모래시계 hourglass'],
     ['🕰', '탁상시계 벽시계 회중시계 clock'], ['📡', '안테나 위성접시 antenna satellite dish'], ['🔭', '망원경 쌍안경 telescope binoculars'], ['🔬', '현미경 microscope'], ['🧲', '자석 magnet'],
     ['🧮', '주판 abacus'], ['🧯', '소화기 fire extinguisher'], ['📢', '확성기 메가폰 megaphone'], ['🔔', '종 방울 벨 bell'],
     // tools
