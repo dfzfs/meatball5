@@ -12,3 +12,10 @@ test('twoPeople: «you» + a person present in the scene, called «he» in the r
     assert.equal(twoPeople({}, env(t, [])), false, 'nobody here: the old count');
     assert.equal(peopleIn(env('The rain kept falling over the empty pier.')), 0, 'no one speaks or is spoken to');
 });
+
+test('5.1.1 a Korean turn: the person\'s own message counts their character (no «당신» needed), so relation keys are asked', async () => {
+    const { peopleIn } = await import(src('core/cadence.js'));
+    const env = { user: '하루', text: '자리에 앉으며 도윤을 본다.\n도윤은 커피를 내렸다. "별일 아니에요."', peek: () => null, roster: ['도윤'] };
+    assert.ok(peopleIn({ ...env, fromUser: true }) >= 2);
+    assert.ok(peopleIn({ ...env, text: '도윤이 말했다. "그쪽이 더 피곤해 보여요."' }) >= 2, '«그쪽» is the person');
+});

@@ -420,7 +420,7 @@ export class Engine {
             for (const job of list) {
                 const upto = job.i;
                 const states = fold({ chat: this.host.chat(), records: st.ev, fixes: st.fix ?? {}, reg: this.reg, envOf: this.envOf, allow: this.allow(), upto });
-                const turn = { text: turnText({ reply: job.reply, user: job.user }), at: job.i, read: Object.keys(st.ev).length, force: !!force };
+                const turn = { text: turnText({ reply: job.reply, user: job.user }), fromUser: !!String(job.user ?? '').trim(), at: job.i, read: Object.keys(st.ev).length, force: !!force };
                 const prompt = this.withBrief(buildClassifierPrompt({ reg: this.reg, states, envOf: this.envOf, reply: job.reply, user: job.user, turn, roster: this.roster(), out: this.outLang(), who: this.who().c, worldRule: this.worldRule(), tapRule: tapRule(this.host.store(false), job.i) }));
                 const ks = sigOf(this.reg, states, this.envOf, turn);   // the keys really asked this time (conditional ones only when due)
                 if (!prompt) break;
@@ -521,7 +521,7 @@ export class Engine {
                 const jobs = all.slice(at, at + batch).filter((j) => { const m = this.host.chat()[j.i]; return m && fingerprint(m) === j.fp; });
                 if (!jobs.length) continue;
                 const states = fold({ chat: this.host.chat(), records: st.ev, fixes: st.fix ?? {}, reg: this.reg, envOf: this.envOf, allow: this.allow(), upto: jobs[0].i });
-                const turn = { text: turnText({ jobs }), at: jobs[0].i, read: Object.keys(st.ev).length, force: false };
+                const turn = { text: turnText({ jobs }), fromUser: jobs.some((j) => String(j.user ?? '').trim()), at: jobs[0].i, read: Object.keys(st.ev).length, force: false };
                 const prompt = this.withBrief(buildClassifierPrompt({ reg: this.reg, states, envOf: this.envOf, jobs, turn, roster: this.roster(), out: this.outLang(), who: this.who().c, worldRule: this.worldRule(), tapRule: tapRule(this.host.store(false), jobs.at(-1)?.i ?? -1) }));
                 const ks = sigOf(this.reg, states, this.envOf, turn);
                 if (!prompt) break;

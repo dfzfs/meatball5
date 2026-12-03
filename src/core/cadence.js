@@ -19,6 +19,8 @@ export function knownNames(env, S = null) {
         for (const n of Object.keys(S?.list ?? {})) add(n);
         for (const n of Object.keys(S?.who ?? {})) add(n);
     } catch (e) { /* fall back to the chat names */ }
+    // 5.1.1 the roster too: a new chat whose card title is not a person knows its character only from there
+    try { for (const n of Array.isArray(env?.roster) ? env.roster : []) add(n); } catch (e) { /* none */ }
     add(env?.user); add(env?.char);
     return out;
 }
@@ -34,7 +36,8 @@ export function newNames(text) {
 export function peopleIn(env, S = null) {
     const t = String(env?.text ?? ''), low = norm(t), seen = new Set();
     for (const n of knownNames(env, S)) if (low.includes(norm(n))) seen.add(norm(n));
-    if (env?.user && (/\byou\b|\byour\b|너|당신/i.test(t) || /<user>/.test(t))) seen.add(norm(env.user));
+    // 5.1.1 the person wrote this turn's message (their character acts in it), or the reply speaks to them («그쪽», «you»)
+    if (env?.user && (env.fromUser || /\byou\b|\byour\b|너|당신|그쪽|자네|네가|니가/i.test(t) || /<user>/.test(t))) seen.add(norm(env.user));
     for (const n of newNames(t)) seen.add(norm(n));
     // 5.0.1 the people the scene says are here: a reply often calls them «he» / «she» or spells the name another way
     // (Doyun for 도윤), so being in the scene with someone who speaks or is spoken to counts.
