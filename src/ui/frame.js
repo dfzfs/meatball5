@@ -4,7 +4,14 @@
 import { cfg, saveChat, toast } from '../st/host.js';
 import { esc, isReply, cleanText, fingerprint, MARK, marksIn as marksOf, body } from '../core/text.js';
 import { chipHtml } from './ico.js';
-import { chipThing } from './bigico.js';
+import { chipThing, chipLine } from './bigico.js';
+import { APP_LI } from './lico.js';
+// 5.1 a label's icon: the thing's own (🎒), else the line icon of its emoji or app; the emoji as it is with 「이모지」
+const chipOf = (c) => {
+    if (cfg().icons === 'emoji') return chipHtml(c.text, c.app, E.reg.get(c.app)?.icon);
+    const own = E.reg.get(c.app)?.icon, t = String(c.text ?? '');
+    return chipThing(t) || chipLine(t, own && t.replace(/^❓ /, '').startsWith(own) ? APP_LI[c.app] : '') || esc(t);
+};
 import { watchTheme } from '../st/look.js';
 const unwatchTheme = () => watchTheme(false);
 
@@ -24,7 +31,7 @@ function labels() {
         let box = mes.querySelector(':scope .mb4-msg');
         const chips = entry ? E.chips(entry) : [];
         // one small line «변화 n ▸»; a tap unfolds the labels. A label that waits for a yes · no (❓) and «못 읽음» stay in view.
-        const html = (chips.length ? `<span class="mb4-mc mb4-mc-sum" role="button" aria-label="변화 ${chips.length}개 펼치기">변화 ${chips.length} <i aria-hidden="true">▸</i></span>` : '') + chips.map((c, n) => `<span class="mb4-mc${c.hold ? ' mb4-mc-hold' : ''}" role="button" data-n="${n}">${(cfg().icons !== 'emoji' && chipThing(c.text)) || chipHtml(c.text, c.app, E.reg.get(c.app)?.icon)}</span>`).join('') + (entry?.fail ? '<span class="mb4-mc mb4-mc-warn">⚠ 못 읽음</span>' : '');
+        const html = (chips.length ? `<span class="mb4-mc mb4-mc-sum" role="button" aria-label="변화 ${chips.length}개 펼치기">변화 ${chips.length} <i aria-hidden="true">▸</i></span>` : '') + chips.map((c, n) => `<span class="mb4-mc${c.hold ? ' mb4-mc-hold' : ''}" role="button" data-n="${n}">${chipOf(c)}</span>`).join('') + (entry?.fail ? '<span class="mb4-mc mb4-mc-warn">⚠ 못 읽음</span>' : '');
         if (!html) { box?.remove(); continue; }
         if (!box) {
             const host = mes.querySelector('.mes_block') ?? mes;

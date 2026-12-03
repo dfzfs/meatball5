@@ -879,7 +879,7 @@ function drawSet(body) {
             ${kit.hint('모서리 게임형은 PC의 넓은 화면에서만 돼요. 채팅 옆에 자리가 모자라면 저절로 패널로 보여요. 휴대폰에서는 늘 가장자리 패널이에요.')}`}
             <label class="mb4-label">글꼴</label>${seg('pfont', FONTS, fontMode())}
             ${kit.hint('박다현체(온글잎)가 컴퓨터에 깔려 있거나 테마가 불러오면 그 글꼴로, 아니면 글꼴 공개 주소에서 받아 써요. 그것도 안 되면 테마 글꼴로 보여요.')}
-            <label class="mb4-label">아이콘</label><div class="mb4-seg">${[['pic', '선 아이콘'], ['emoji', '이모지']].map(([v, n]) => `<button class="${(c.icons === 'emoji' ? 'emoji' : 'pic') === v ? 'on' : ''}" data-icons="${v}">${n}</button>`).join('')}</div>
+            <label class="mb4-label">아이콘</label><div class="mb4-seg">${[['pic', '색 아이콘'], ['line', '선만'], ['emoji', '이모지']].map(([v, n]) => `<button class="${(c.icons === 'emoji' || c.icons === 'line' ? c.icons : 'pic') === v ? 'on' : ''}" data-icons="${v}">${n}</button>`).join('')}</div><p class="mb4-hint">색 아이콘: 가방 · 돈 · 호감처럼 가진 것에만 색이 들어가요. 가방 칸 안은 픽셀 그림이에요.</p>
             ${sw('data-c="chips"', c.chips !== false, '답 밑 「변화 n ▸」 딱지', '그 답에서 적은 것을 한 줄로 보여요')}
             <button class="mb4-btn wide" data-go="pset">🎨 화면 꾸미기 (배치 · 아이콘 줄 · 글자 크기)</button>
             <button class="mb4-btn ghost wide" data-go="faces">🙂 인물 얼굴 (이모지 · 그림)</button>`)}
@@ -944,7 +944,7 @@ function drawSet(body) {
     body.querySelectorAll('[data-playout]').forEach((b) => b.addEventListener('click', () => panelSet(() => { P.layout = b.dataset.playout === 'corner' ? 'corner' : 'panel'; })));
     body.querySelectorAll('[data-pfont]').forEach((b) => b.addEventListener('click', () => panelSet(() => { c.font = b.dataset.pfont === 'theme' ? 'theme' : 'pdh'; })));
     body.querySelectorAll('[data-taproom]').forEach((b) => b.addEventListener('click', () => { c.tapRoom = b.dataset.taproom; saveCfg(); draw(true); }));
-    body.querySelectorAll('[data-icons]').forEach((b) => b.addEventListener('click', () => { c.icons = b.dataset.icons === 'emoji' ? 'emoji' : 'pic'; saveCfg(); document.dispatchEvent(new CustomEvent('mb4:icons')); draw(true); }));
+    body.querySelectorAll('[data-icons]').forEach((b) => b.addEventListener('click', () => { c.icons = ['emoji', 'line'].includes(b.dataset.icons) ? b.dataset.icons : 'pic'; saveCfg(); document.dispatchEvent(new CustomEvent('mb4:icons')); draw(true); }));
     body.querySelector('[data-profile]')?.addEventListener('change', (e) => { c.profile = e.target.value; saveCfg(); });
     body.querySelector('[data-rlang]')?.addEventListener('change', (e) => { c.rlang = e.target.value; saveCfg(); draw(true); });
     // the chat was changed underneath the chat application: save it, then let it draw the chat again

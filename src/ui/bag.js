@@ -19,7 +19,7 @@ export function inventory(W) {
 }
 const eul = (w) => { const c = String(w).trim().slice(-1).charCodeAt(0) - 0xac00; return c >= 0 && c < 11172 && c % 28 ? '을' : '를'; };
 // one slot (also used by the panel's 가방 section)
-export const slotHtml = (it, px = 20, cls = '') => `<button class="mb4-inv-s${cls ? ` ${cls}` : ''}" data-item="${esc(it.name)}" title="${esc(it.name)}${it.n > 1 ? ` ×${it.n}` : ''}" aria-label="${esc(it.name)}${it.n > 1 ? ` ${it.n}개` : ''}">${big.thing(it.name, px)}${it.n > 1 ? `<i>${it.n}</i>` : ''}</button>`;
+export const slotHtml = (it, px = 20, cls = '') => `<button class="mb4-inv-s${cls ? ` ${cls}` : ''}" data-item="${esc(it.name)}" title="${esc(it.name)}${it.n > 1 ? ` ×${it.n}` : ''}" aria-label="${esc(it.name)}${it.n > 1 ? ` ${it.n}개` : ''}">${big.thing(it.name, px, "item", { slot: true })}${it.n > 1 ? `<i>${it.n}</i>` : ''}</button>`;
 export const emptySlot = '<span class="mb4-inv-s empty" aria-hidden="true"></span>';
 
 // ctx: { state(): bag state | null, fix(k, v) -> bool, toast(msg), redraw(), hasChat, on (가방 switched on) }
@@ -35,7 +35,7 @@ export function draw(body, ctx) {
         <div class="mb4-bag-h"><b>${inv.length}</b><small>/ ${cap}칸</small>${ctx.weight ? `<small class="${ctx.weight.now > ctx.weight.max ? 'mb4-bad' : ''}" title="들 수 있는 무게">· ${ctx.weight.fmt(ctx.weight.now)} / ${ctx.weight.max}kg${ctx.weight.now > ctx.weight.max ? ' 무거워요' : ''}</small>` : ''}</div>
         <div class="mb4-inv" role="list">${inv.map((it) => slotHtml(it, 22, it.name === picked ? 'on' : '')).join('')}${emptySlot.repeat(Math.max(0, cap - inv.length))}</div>
         ${cur ? `<div class="mb4-inv-d" data-detail>
-            <div class="mb4-inv-dh"><span class="mb4-inv-s big">${big.thing(cur.name, 24)}</span><div class="mb4-inv-dt"><b>${esc(cur.name)}</b>${note.length ? `<small>「${esc(note.join(' · '))}」</small>` : '<small>가지고 있어요</small>'}</div></div>
+            <div class="mb4-inv-dh"><span class="mb4-inv-s big">${big.thing(cur.name, 24, "item", { slot: true })}</span><div class="mb4-inv-dt"><b>${esc(cur.name)}</b>${note.length ? `<small>「${esc(note.join(' · '))}」</small>` : '<small>가지고 있어요</small>'}</div></div>
             <div class="mb4-pills"><button class="mb4-pillbtn" data-b="give">${li('gift', 12)} 건네기</button><button class="mb4-pillbtn" data-b="use">${li('check', 12)} 쓰기</button><button class="mb4-pillbtn${picking ? ' on' : ''}" data-b="icon">${li('square-pen', 12)} 아이콘 바꾸기</button><button class="mb4-pillbtn bad" data-b="drop">${li('trash-2', 12)} 버리기</button></div>
             ${picking ? `<div class="mb4-icopick" data-picker><input class="mb4-input" data-q type="search" maxlength="30" placeholder="아이콘 찾기 (예: 열쇠, 편지, sword)" value="${esc(query)}" aria-label="아이콘 찾기">
                 <div class="mb4-icogrid">${results.map((n) => `<button class="mb4-inv-s sm${big.pickOf(cur.name) === n ? ' on' : ''}" data-ico="${esc(n)}" title="${esc(n)}" aria-label="${esc(n)}">${big.big(n, 16)}</button>`).join('') || '<small>맞는 그림이 없어요. 다른 말로 찾아 보세요.</small>'}</div>

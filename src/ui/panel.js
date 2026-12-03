@@ -153,7 +153,7 @@ function sMe(P, s) {
     // neither 생활 nor 수치 is switched on: say so in one small line (bars come from those two apps)
     const hint = !s.life && !s.stats ? `<button class="mb4-ghost" data-view="app:life" title="생활 · 수치 앱을 켜면 허기 · 체력 같은 막대가 여기 보여요">${li('plus', 10)} 막대 켜기</button>` : '';
     let names = ''; try { names = E ? whoBar(E, meWho) : ''; } catch (e) { names = ''; }
-    return `${names}<div class="mb4-me"><button class="mb4-me-f" data-view="mascot" aria-label="마스코트 고르기" title="마스코트">${mascot(34)}</button><div class="mb4-me-t">${name ? `<button class="mb4-name" data-view="app:${app}" aria-label="${esc(name)} 상태 열기"><b>${esc(name)}</b></button>` : ''}${cash != null ? `<button class="mb4-cash" data-view="app:wallet" aria-label="가진 돈 ${fmt(cash)}">${li('coins', 12)}<span>${fmt(cash)}</span></button>` : ''}</div></div>
+    return `${names}<div class="mb4-me"><button class="mb4-me-f" data-view="mascot" aria-label="마스코트 고르기" title="마스코트">${mascot(34)}</button><div class="mb4-me-t">${name ? `<button class="mb4-name" data-view="app:${app}" aria-label="${esc(name)} 상태 열기"><b>${esc(name)}</b></button>` : ''}${cash != null ? `<button class="mb4-cash" data-view="app:wallet" aria-label="가진 돈 ${fmt(cash)}">${big.tinted('coins', 12)}<span>${fmt(cash)}</span></button>` : ''}</div></div>
         ${shown.length ? `<div class="mb4-bars">${shown.map(bar).join('')}</div>` : hint}
         ${all.length > 2 ? `<button class="mb4-ghost" data-more="me" aria-expanded="${more.has('me')}">${more.has('me') ? '접기' : `+${all.length - 2} 더 보기`}</button>` : ''}`;
 }
@@ -169,7 +169,7 @@ function sPeople(P) {
     if (!list.length) return `${noteRow}${out.length ? '' : '<p class="mb4-none">지금은 혼자예요</p>'}${outRow}`;
     return `${noteRow}${outRow}<ul class="mb4-ppl">${list.slice(0, 5).map((m) => {
         const w = waits(m.name);
-        return `<li class="mb4-pp${w ? ' wait' : ''}">${face(m.name, 22, true)}<span class="mb4-pp-n" title="${esc([m.name, m.tie].filter(Boolean).join(' · '))}">${esc(m.name)}</span>${m.heart != null ? `<span class="mb4-pp-h" aria-label="호감 ${m.heart}">${li('heart', 10)}${m.heart}</span>` : ''}<button class="mb4-chipbtn${w ? ' on' : ''}" data-who="${esc(m.name)}"${w ? ' data-wait="1"' : ''} aria-label="${esc(m.name)} ${w ? (wait.type === 'call' ? '전화 받기' : '답장하기') : '에게 말 걸기'}">${w ? (wait.type === 'call' ? '받기' : '답장') : '말 걸기'}</button></li>`;
+        return `<li class="mb4-pp${w ? ' wait' : ''}">${face(m.name, 22, true)}<span class="mb4-pp-n" title="${esc([m.name, m.tie].filter(Boolean).join(' · '))}">${esc(m.name)}</span>${m.heart != null ? `<span class="mb4-pp-h" aria-label="호감 ${m.heart}">${big.tinted('heart', 10)}${m.heart}</span>` : ''}<button class="mb4-chipbtn${w ? ' on' : ''}" data-who="${esc(m.name)}"${w ? ' data-wait="1"' : ''} aria-label="${esc(m.name)} ${w ? (wait.type === 'call' ? '전화 받기' : '답장하기') : '에게 말 걸기'}">${w ? (wait.type === 'call' ? '받기' : '답장') : '말 걸기'}</button></li>`;
     }).join('')}</ul>`;
 }
 function sTodo(P) {
@@ -584,7 +584,7 @@ function glanceBody(id, P) {
     }
     if (id === 'cash') {
         const c = P.me?.cash; if (c == null) return '';
-        return `${li('coins', 14)}<span class="mb4-glt"><b>${fmt(c)}</b></span>`;
+        return `${big.tinted('coins', 14)}<span class="mb4-glt"><b>${fmt(c)}</b></span>`;
     }
     if (id === 'with') {
         const ppl = (P.people ?? []).slice(0, 3); if (!P.place) return '';

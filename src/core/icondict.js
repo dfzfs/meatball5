@@ -140,4 +140,11 @@ export function searchIcons(query, allNames = [], max = 60) {
     const known = allNames.length ? new Set(allNames) : null;
     return [...out.entries()].filter(([n]) => !known || known.has(n)).sort((a, b) => b[1] - a[1]).slice(0, max).map(([n]) => n);
 }
+// the same reading for another word list (src/core/pxdict.js): rows [anything, 'words …'] -> name -> that thing or ''
+export function finder(rows) {
+    const t = table(rows);
+    // a Korean name ends with what it IS («깃털나무 열매» is a fruit, «해바라기 씨앗» a seed): the last word is tried first
+    const one = (text) => { const bare = stripJosa(text); return hit(text, t) || (bare && hit(bare, t)) || ''; };
+    return (name) => { const text = plain(name); if (!text) return ''; const last = text.includes(' ') ? text.slice(text.lastIndexOf(' ') + 1) : ''; return (last && one(last)) || one(text); };
+}
 export const WORD_COUNT = { item: T.item.length, place: T.place.length };

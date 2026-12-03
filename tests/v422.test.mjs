@@ -215,7 +215,7 @@ test('icons: the big set is one module, fetched on first need (never at start), 
     for (const f of ['index.js', ...readdirSync(new URL('../src/ui/', import.meta.url)).map((x) => `src/ui/${x}`), ...readdirSync(new URL('../src/st/', import.meta.url)).map((x) => `src/st/${x}`), ...readdirSync(new URL('../src/core/', import.meta.url)).map((x) => `src/core/${x}`)]) {
         if (f.endsWith('lucide-all.js')) continue;
         assert.equal(/^import [^;]*lucide-all\.js/m.test(read(f)), false, f);
-        if (!f.endsWith('bigico.js')) assert.equal(/^import [^;]*icondict\.js/m.test(read(f)), false, f);
+        if (!f.endsWith('bigico.js') && !f.endsWith('pxdict.js')) assert.equal(/^import [^;]*icondict\.js/m.test(read(f)), false, f);
     }
     assert.match(read('src/ui/bigico.js'), /Promise\.all\(\[import\('\.\/lucide-all\.js'\), import\('\.\.\/core\/icondict\.js'\)\]\)/);
     const size = statSync(new URL('../src/ui/lucide-all.js', import.meta.url)).size;
