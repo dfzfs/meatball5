@@ -69,7 +69,9 @@ export function pick(s, x = {}) {
     }
     const needs = s.life ? NEEDS.filter(([k]) => (!s.lifeOn || s.lifeOn.includes(k)) && num(s.life[k])).map(([k, name, icon]) => ({ k, name, icon, v: Math.round(s.life[k]) })).sort((a, b) => a.v - b.v).slice(0, 4) : [];
     const bars = s.stats ? (s.bars ?? []).slice(0, 3).map((b) => { const max = num(s.stats.max?.[b.key]) && s.stats.max[b.key] > 0 ? s.stats.max[b.key] : b.max || 100, v = num(s.stats.v?.[b.key]) ? s.stats.v[b.key] : max; return { k: b.key, name: b.name ?? b.key, icon: b.icon ?? '', v, pct: Math.round((v / max) * 100) }; }) : [];
-    const cash = num(s.cash) ? s.cash : num(s.wallet?.cash) ? s.wallet.cash : null;
+    // 5.1.1 never «0» for a purse nothing was written into (the side panel already did this; the glance row did not)
+    const cash0 = num(s.cash) ? s.cash : num(s.wallet?.cash) ? s.wallet.cash : null;
+    const cash = cash0 === 0 && !(s.wallet?.log?.length) && !s.wallet?.total ? null : cash0;
     if (s.wallet || s.life || s.stats) out.me = { cash: s.wallet ? cash : null, needs, bars };
     if (s.todo || x.next) out.quests = quests(s.todo, x.next);
     if (s.bag || s.wallet?.items) out.slots = slots(s.bag ?? s.wallet);
@@ -86,7 +88,9 @@ export function snapshot(s, me) {
     const gauges = {};
     if (s.life) for (const [k, name, icon] of NEEDS) if (num(s.life[k])) gauges[k] = { v: Math.round(s.life[k]), name, icon };
     if (s.stats?.v) for (const b of s.bars ?? []) { const max = num(s.stats.max?.[b.key]) && s.stats.max[b.key] > 0 ? s.stats.max[b.key] : b.max || 100; if (num(s.stats.v[b.key])) gauges[`s:${b.key}`] = { v: Math.round((s.stats.v[b.key] / max) * 100), name: b.name ?? b.key, icon: b.icon ?? '' }; }
-    const cash = num(s.cash) ? s.cash : num(s.wallet?.cash) ? s.wallet.cash : null;
+    // 5.1.1 never «0» for a purse nothing was written into (the side panel already did this; the glance row did not)
+    const cash0 = num(s.cash) ? s.cash : num(s.wallet?.cash) ? s.wallet.cash : null;
+    const cash = cash0 === 0 && !(s.wallet?.log?.length) && !s.wallet?.total ? null : cash0;
     return { cash, items: (s.bag?.items ?? s.wallet?.items ?? []).map(String), todo: (s.todo?.open ?? []).map((p) => promise(p.what)), heart, ties, gauges };
 }
 // -> at most 4 [{ slot: 'me'|'people'|'todo'|'bag', who?, text, tone: 'up'|'down' }], the most telling first

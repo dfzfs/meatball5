@@ -19,3 +19,10 @@ test('5.1.1 a Korean turn: the person\'s own message counts their character (no 
     assert.ok(peopleIn({ ...env, fromUser: true }) >= 2);
     assert.ok(peopleIn({ ...env, text: '도윤이 말했다. "그쪽이 더 피곤해 보여요."' }) >= 2, '«그쪽» is the person');
 });
+
+test('5.1.1 the glance row: no «💰 0» for a purse nothing was written into', async () => {
+    const { pick } = await import(src('core/hudpick.js'));
+    assert.equal(pick({ wallet: { cash: 0, log: [] } }).me.cash, null);
+    assert.equal(pick({ wallet: { cash: 0, log: [{ d: -5 }] } }).me.cash, 0);
+    assert.equal(pick({ wallet: { cash: 1200, log: [] } }).me.cash, 1200);
+});

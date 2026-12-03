@@ -273,7 +273,7 @@ function loveNote() {
 let arranging = false, cameFrom = 'home';
 const knownApps = () => [...BUILTIN.map((a) => a.id), ...R.externals().map((a) => a.id)];
 // three tabs (상태 · 지시 · 재미), each its own grid: { <shelfId>: { order, folders } }
-let shelfId = '';
+let shelfId = '', shelfPicked = false;   // (picked by a tap in this page load: kept even when empty)
 const shelves = () => HG.tidyShelves(cfg().home, SHELVES, knownApps(), (id) => homeOf(id)?.shelf.id ?? '');
 const saveShelves = (all) => { cfg().home = all; saveCfg(); draw(true); };
 const curShelf = () => { shelfId = SHELVES.some((x) => x.id === shelfId) ? shelfId : SHELVES.some((x) => x.id === cfg().shelf) ? cfg().shelf : SHELVES[0].id; return shelfId; };
@@ -316,9 +316,13 @@ function wireGrid(body) {
     }));
 }
 function drawHome(body) {
-    const E = R.engine, chat = hasChat(), all = shelves(), sid = curShelf(), L = all[sid], M = marks();
-    const cells = L.order.map((key) => (HG.isFolder(key) ? folderCell(HG.idOf(key), L.folders[HG.idOf(key)], M) : R.isOn(HG.idOf(key)) ? appCell(HG.idOf(key), M) : '')).join('');
+    const E = R.engine, chat = hasChat(), all = shelves(), M = marks();
+    let sid = curShelf();
     const nOn = (X) => [...X.order.filter((k) => !HG.isFolder(k)).map(HG.idOf), ...Object.values(X.folders).flatMap((f) => f.apps)].filter((id) => R.isOn(id)).length;
+    // 5.1.1 the tab remembered from another bundle is empty now (🎮 게임 after 💕 기본 롤플): open the first one that has apps
+    if (!shelfPicked && !nOn(all[sid])) { const f = SHELVES.find((sh) => nOn(all[sh.id])); if (f) sid = shelfId = f.id; }
+    const L = all[sid];
+    const cells = L.order.map((key) => (HG.isFolder(key) ? folderCell(HG.idOf(key), L.folders[HG.idOf(key)], M) : R.isOn(HG.idOf(key)) ? appCell(HG.idOf(key), M) : '')).join('');
     const keys = E.reg.keys().length, every = Math.max(1, Number(cfg().every) || 1);
     const notGot = BUILTIN.filter((a) => !R.isOn(a.id)).length + R.externals().filter((a) => !R.isOn(a.id)).length;
     // an app that is off while the story keeps talking about its subject (words counted by code; see core/suggest.js)
@@ -335,7 +339,7 @@ function drawHome(body) {
             <button class="mb4-dockbtn" data-go="market"><span>${li('store', 16)}</span><b>앱스토어</b><small>${notGot ? `안 켠 앱 ${notGot}개` : '앱 켜기 · 내려받기'}</small></button>
             <button class="mb4-dockbtn" data-go="set"><span>${li('settings', 16)}</span><b>설정</b><small>${keys ? `${every > 1 ? `${every}답마다` : '답마다'} 읽기 1번` : 'AI 호출 없음'}</small></button>
         </div>`;
-    body.querySelectorAll('[data-shelf]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); shelfId = b.dataset.shelf; cfg().shelf = shelfId; saveCfg(); draw(true); }));
+    body.querySelectorAll('[data-shelf]').forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); shelfId = b.dataset.shelf; shelfPicked = true; cfg().shelf = shelfId; saveCfg(); draw(true); }));
     body.querySelector('[data-sug-on]')?.addEventListener('click', async (e) => { e.stopPropagation(); const id = e.currentTarget.dataset.sugOn; await R.setApp(id, true); toast(`${meta(id)?.name ?? id}${iga(meta(id)?.name ?? '')} 켜졌어요.`); draw(true); });
     body.querySelector('[data-sug-no]')?.addEventListener('click', (e) => { e.stopPropagation(); (cfg().noSug ??= {})[e.currentTarget.dataset.sugNo] = true; saveCfg(); draw(true); });
     body.querySelectorAll('[data-stop]').forEach((el) => el.addEventListener('click', (e) => e.stopPropagation()));
