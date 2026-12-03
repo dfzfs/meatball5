@@ -60,6 +60,7 @@ export const BUILTIN = [
     { id: 'home', ext: 'meatball5-game', icon: '🏠', name: '거처', color: '#bc6c25', cost: 'low', desc: '사는 곳이나 은신처: 바리케이드 · 보관함 · 수도 · 전기 · 청구서, 제작으로 만든 불 · 밭 · 우리.' },
     { id: 'craft', ext: 'meatball5-game', needs: [['bag', '재료를 셀 곳이 없어요']], icon: '🔨', name: '제작', color: '#8d6e63', cost: 'low', desc: '자급자족일 때만 켜요. 인벤토리 재료를 실제로 줄여 만들고, 밭에 심고, 가축을 길러요.' },
     { id: 'market', ext: 'meatball5-game', needs: [['wallet', '낼 돈을 셀 곳이 없어요']], icon: '🛒', name: '마켓', color: '#2a9d8f', cost: 'tap', desc: '가게 장면에서 진열을 보고(처음 한 번 AI) 사요. 돈은 지갑에서, 물건은 인벤토리로.' },
+    { id: 'infect', ext: 'meatball5-game', icon: '🦠', name: '감염', color: '#7f9a65', cost: 'low', desc: '아포칼립스일 때 켜요. 그 세계의 위협에게 물리거나 긁히면 이야기 시간으로 감염이 진행돼요. 치료하면 멈춰요.' },
     { id: 'loot', ext: 'meatball5-game', needs: [['bag', '챙긴 물건을 넣을 곳이 없어요']], icon: '🔦', name: '뒤지기', color: '#6c757d', cost: 'tap', desc: '버려진 곳을 뒤져 남은 물건을 챙겨요. 무게를 보고 골라요.' },
     { id: 'quest', ext: 'meatball5-world', icon: '📜', name: '의뢰', color: '#9c6644', cost: 'low', desc: '소식 게시판에 의뢰가 붙어요. 받으면 진행 칸(「들쥐 2/4」)이 싸움 · 한 일로 저절로 올라가요.' },
 ];
@@ -94,6 +95,7 @@ export const SHELVES = [
         { id: 'gear', apps: ['gear'] },
         { id: 'home', apps: ['home'] },
         { id: 'craft', apps: ['craft'] },
+        { id: 'infect', apps: ['infect'] },
     ] },
     { id: 'fun', icon: '🎡', name: '재미', hint: '누를 때만 움직여요', entries: [
         { id: 'moment', icon: '🎮', name: '미트볼 순간', color: '#e76f51', desc: '대화 · 문자 · 갈림길 순간, 답 끝 선택지, 판정 주사위', apps: ['moment', 'choices', 'dice'] },
@@ -109,10 +111,10 @@ export const BUNDLES = [
     { id: 'rp', icon: '💕', name: '기본 롤플', desc: '게임 없이 · 생활 수치 · 기분 · 호감 · 관계 · 날짜만 가볍게 세요', apps: ['scene', 'people', 'life', 'mood', 'bonds', 'heart', 'mind', 'calendar', 'record'] },
     { id: 'life', icon: '🏠', name: '인생 시뮬', theme: 'life', desc: '욕구 · 기분 · 기술 · 직업 · 보상으로 하루하루를 살아요', set: { cfg: { job: { mode: 'life' } } }, apps: ['scene', 'stats', 'life', 'mood', 'bag', 'wallet', 'skills', 'traits', 'job', 'chance', 'reward', 'home', 'todo', 'calendar'] },
     { id: 'self', icon: '🏝', name: '자급자족', theme: 'self', desc: '맨손에서 모으고 · 만들고 · 심고 · 길러요', apps: ['scene', 'life', 'mood', 'bag', 'skills', 'craft', 'home', 'reward'] },
-    { id: 'apoc', icon: '🧟', name: '아포칼립스', theme: 'apoc', desc: '다치고 · 뒤지고 · 막고 · 버텨요', apps: ['scene', 'stats', 'life', 'mood', 'bag', 'loot', 'skills', 'traits', 'home', 'gear'] },
+    { id: 'apoc', icon: '🧟', name: '아포칼립스', theme: 'apoc', desc: '다치고 · 뒤지고 · 막고 · 버텨요', apps: ['scene', 'stats', 'life', 'mood', 'bag', 'loot', 'skills', 'traits', 'home', 'gear', 'infect'] },
     { id: 'rpg', icon: '⚔', name: '판타지 RPG', theme: 'rpg', desc: '레벨 · 장비 · 의뢰 · 가게', set: { cfg: { job: { mode: 'adv' } }, store: { stats: { bars: [{ key: 'hp', name: 'HP', icon: '❤️', max: 100, start: 100 }, { key: 'mp', name: 'MP', icon: '🔷', max: 50, start: 50 }] } } }, apps: ['scene', 'stats', 'mood', 'bag', 'wallet', 'market', 'skills', 'job', 'gear', 'news', 'quest'] },
 ];
-export const GAME_APPS = ['skills', 'traits', 'job', 'chance', 'reward', 'gear', 'home', 'craft', 'market', 'loot', 'quest'];
+export const GAME_APPS = ['skills', 'traits', 'job', 'chance', 'reward', 'gear', 'home', 'craft', 'market', 'loot', 'quest', 'infect'];
 export const entryOf = (id) => { for (const s of SHELVES) for (const e of s.entries) if (e.id === id) return e; return null; };
 // Where an app lives: -> { shelf, entry } (null for an app from outside)
 export const homeOf = (appId) => { for (const s of SHELVES) for (const e of s.entries) if (e.apps.includes(appId)) return { shelf: s, entry: e }; return null; };

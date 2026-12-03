@@ -91,7 +91,7 @@ const ASK = {
     crops: '"crops":[{"name":"a crop that grows here","icon":"one emoji","days":days to grow,"regrow":days to grow again or 0}] (5-8)',
     animals: '"animals":[{"name":"an animal one can keep","icon":"one emoji","product":"what it gives","every":days}] (2-4)',
     foes: '"foes":[{"name":"a monster or foe of this world","icon":"one emoji","lv":level 1-40,"exp":experience,"drop":"what it drops"}] (10-14, weak to strong)',
-    threat: '"threat":{"name":"what endangers people here (a plague, monsters, machines, war …)","words":["4-8 words the story uses for them"],"infects":true or false,"infection":"what a wound from them causes, or empty","symptoms":"in English, short"}',
+    threat: '"threat":{"name":"what endangers people here (a plague, monsters, machines, war …)","words":["4-8 words the story uses for them"],"infects":true or false,"infection":"what a wound from them causes, or empty","symptoms":"in English, short","hours":story hours from such a wound to turning, or 0}',
     gear: '"gear":[{"slot":"weapon|armor|trinket|tool","words":["4-10 words for such things in this world"]}]',
     utilities: '"utilities":{"modern":true if this world had running water and power at all,"water":true if water runs NOW in the story,"power":true if power works NOW}',
     season: '"season":"spring|summer|autumn|winter, or empty"',
@@ -148,7 +148,7 @@ export function cleanPart(s, v) {
             const name = clip(v?.name, 14) || F.name;
             // only words: a phrase the model added («물리면 · 소리») is not a name of the threat
             const words = [...new Set([...list(v?.words, 10).map((w) => clip(w, 16)).filter((w) => w && w.split(/\s+/).length <= 2), name])];
-            return { name, words, infects: v?.infects !== false, infection: clip(v?.infection, 24) || (v?.infects === false ? '' : '감염'), symptoms: clip(v?.symptoms, 120) || (v?.infects === false ? '' : F.symptoms) };
+            return { name, words, infects: v?.infects !== false, infection: clip(v?.infection, 24) || (v?.infects === false ? '' : '감염'), symptoms: clip(v?.symptoms, 120) || (v?.infects === false ? '' : F.symptoms), hours: num(v?.hours, 0, 24 * 60, 0) };
         }
         case 'gear': { const g = list(v, 4).filter((x) => ['weapon', 'armor', 'trinket', 'tool'].includes(x?.slot)).map((x) => ({ slot: x.slot, words: list(x?.words, 12).map((w) => clip(w, 14)).filter(Boolean) })).filter((x) => x.words.length); return g.length ? g : null; }
         case 'utilities': { const modern = v?.modern !== false; return { modern, water: modern && v?.water !== false, power: modern && v?.power !== false }; }

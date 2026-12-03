@@ -10,7 +10,7 @@ const cat = async () => import(src('apps/catalog.js'));
 test('every moved app: its code is gone from Meatball, and its own folder loads it by the same id', async () => {
     const { BUILTIN } = await cat();
     const moved = BUILTIN.filter((a) => a.ext && !['gamemode', 'moment'].includes(a.id));   // (🎮 게임 모드 was never inside: tests/v429 · 🎲 미트볼 순간 left in 4.30: tests/v430)
-    assert.equal(moved.length, 26);
+    assert.equal(moved.length, 27);
     assert.deepEqual(Object.keys(HOMES).sort(), moved.map((a) => a.id).sort(), 'the test harness knows each home');
     for (const a of moved) {
         assert.equal(existsSync(new URL(`../src/apps/${a.id}.js`, import.meta.url)), false, `${a.id} not shipped in Meatball`);
