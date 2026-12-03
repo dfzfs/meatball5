@@ -83,6 +83,28 @@ function paintCard(el, r, ctx) {
     el.innerHTML = r.html; el.dataset.h = key;
     try { r.bind?.(el, ctx); } catch (e) { console.warn('[meatball] card bind', e); }
 }
+// 5.1.1 a translator (blue-lemonade, the browser's) put its own words in place of the reply and the ⟦mark⟧ went with
+// them: the cards the story's own text marks are put back at the end of the reply text (one per mark, never twice)
+function lostMarks(text, i, m, apps) {
+    if (!text || text.textContent.includes('⟦')) return;
+    const want = marksOf(m.mes).filter((p) => apps.some((a) => a.marks?.[p.name]));
+    if (!want.length) return;
+    const have = [...text.querySelectorAll('.mb4-mid')].map((b) => `${b.dataset.mark}|${b.dataset.arg ?? ''}`);
+    let k = have.length;
+    for (const p of want) {
+        const key = `${p.name}|${p.arg}`, at = have.indexOf(key);
+        if (at >= 0) { have.splice(at, 1); continue; }
+        const def = apps.find((a) => a.marks?.[p.name]);
+        const box = document.createElement('div');
+        box.className = 'mb4-mid mb4-ui'; box.dataset.app = def.id; box.dataset.mark = p.name; box.dataset.arg = p.arg; box.dataset.k = String(k++);
+        const ctx = { ...cardCtx(def, i, m), mark: p.name, arg: p.arg };
+        let r = null;
+        try { r = asCard(def.marks[p.name](p.arg, ctx)); } catch (e) { console.warn(`[meatball] ${def.id} mark ${p.name}`, e); }
+        if (!r) continue;
+        paintCard(box, r, ctx);
+        text.append(box);
+    }
+}
 function marksIn(text, i, m, apps) {
     if (!text || !text.textContent.includes('⟦')) return;
     // 4.31.3 a mark may be split over several text nodes: a theme or a regex can wrap 「…」 or "…" inside it in <q> or
@@ -137,7 +159,7 @@ function cards() {
         const i = Number(mes.getAttribute('mesid')), m = C[i];
         const text = mes.querySelector('.mes_text');
         if (!m || !isReply(m)) { mes.querySelector(':scope .mb4-cards')?.remove(); continue; }
-        if (apps.length) marksIn(text, i, m, apps);
+        if (apps.length) { marksIn(text, i, m, apps); lostMarks(text, i, m, apps); }
         // cards already standing at a mark are drawn again (the mark itself is gone from the page by now)
         for (const box of mes.querySelectorAll(':scope .mb4-mid')) {
             const def = apps.find((a) => a.id === box.dataset.app && a.marks?.[box.dataset.mark]);

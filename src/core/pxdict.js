@@ -67,14 +67,14 @@ export const PX_ROWS = [
     // keys · tech
     ['🗝', '열쇠 키 낡은열쇠 옛열쇠 key old key skeleton key'], ['🔑', '차키 자동차키 현관키 car key'], ['🔒', '자물쇠 lock padlock'], ['🔐', '금고 잠금 safe'], ['📱', '핸드폰 휴대폰 폰 스마트폰 전화기 phone smartphone'],
     ['☎', '유선전화 집전화 telephone'], ['📟', '삐삐 pager'], ['💻', '노트북 랩탑 laptop'], ['🖥', '컴퓨터 모니터 computer monitor'], ['⌨', '키보드 keyboard'], ['🖱', '마우스 mouse'],
-    ['💾', '플로피 usb 메모리 저장장치 floppy disk'], ['💿', 'cd 시디 음반 disc'], ['📀', 'dvd'], ['📼', '비디오테이프 테이프 카세트 cassette tape'], ['🎧', '헤드폰 이어폰 headphones earphones'],
+    ['💾', '플로피 usb 메모리 저장장치 floppy disk'], ['💿', 'cd 시디 음반 disc'], ['📀', 'dvd'], ['📼', '비디오테이프 카세트테이프 카세트 cassette videotape'], ['🧻', '청테이프 덕트테이프 박스테이프 절연테이프 테이프 휴지 두루마리 duct tape toilet paper'], ['😷', '마스크 방진마스크 방독면 mask gas mask'], ['🎧', '헤드폰 이어폰 headphones earphones'],
     ['🎤', '마이크 microphone mic'], ['📻', '라디오 radio'], ['📺', '텔레비전 티비 tv television'], ['🎮', '게임기 게임패드 컨트롤러 game console controller'], ['🕹', '조이스틱 joystick'],
     ['🔋', '배터리 건전지 battery'], ['🪫', '방전배터리 low battery'], ['🔌', '충전기 플러그 케이블 charger plug cable'], ['💡', '전구 램프 bulb lamp'], ['🔦', '손전등 랜턴 flashlight lantern'],
     ['🕯', '양초 초 candle'], ['🪔', '등잔 oil lamp'], ['🏮', '등롱 초롱 paper lantern'], ['⌚', '손목시계 시계 watch'], ['⏰', '알람시계 자명종 alarm clock'], ['⏳', '모래시계 hourglass'],
     ['🕰', '탁상시계 벽시계 회중시계 clock'], ['📡', '안테나 위성접시 antenna satellite dish'], ['🔭', '망원경 쌍안경 telescope binoculars'], ['🔬', '현미경 microscope'], ['🧲', '자석 magnet'],
     ['🧮', '주판 abacus'], ['🧯', '소화기 fire extinguisher'], ['📢', '확성기 메가폰 megaphone'], ['🔔', '종 방울 벨 bell'],
     // tools
-    ['🔨', '망치 hammer'], ['🪓', '도끼 axe hatchet'], ['⛏', '곡괭이 pickaxe pick'], ['⚒', '대장장이도구 hammer and pick'], ['🛠', '공구 연장 tools'], ['🪚', '톱 saw'], ['🔧', '렌치 스패너 wrench spanner'],
+    ['🔨', '망치 hammer'], ['🪓', '도끼 axe hatchet'], ['⛏', '곡괭이 pickaxe pick'], ['⚒', '대장장이도구 hammer and pick'], ['🛠', '공구 연장 tools'], ['🪚', '톱 saw'], ['🔧', '렌치 스패너 쇠지레 쇠지렛대 지렛대 빠루 wrench spanner crowbar'],
     ['🪛', '드라이버 screwdriver'], ['🔩', '나사 볼트 너트 bolt screw nut'], ['⚙', '톱니 부품 기어 gear cog'], ['🗜', '죔쇠 clamp'], ['⛓', '사슬 쇠사슬 chain chains'], ['🪝', '갈고리 hook'],
     ['🧰', '공구함 구급상자 연장통 toolbox kit'], ['🪜', '사다리 ladder'], ['🧱', '벽돌 brick bricks'], ['🪨', '돌 바위 돌멩이 석재 rock stone stones'], ['🪵', '나무 장작 통나무 목재 나뭇가지 잔가지 막대기 wood log logs lumber firewood stick twig branch'],
     ['🪤', '덫 쥐덫 trap mousetrap'], ['🧹', '빗자루 broom'], ['🪣', '양동이 들통 bucket pail'], ['🪠', '뚫어뻥 plunger'], ['🧵', '실 바늘 반짇고리 thread needle'], ['🧶', '털실 뜨개실 yarn wool'],

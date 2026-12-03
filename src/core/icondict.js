@@ -25,7 +25,7 @@ export const ITEM_ROWS = [
     ['sport-shoe', '신발 운동화 구두 부츠 슬리퍼 샌들 장화 shoes sneakers boots slippers'], ['footprints', '양말 스타킹 socks'], ['hat-glasses', '변장 변장도구 가발 disguise wig'],
     ['hard-hat', '모자 헬멧 안전모 hat cap helmet'], ['glasses', '안경 선글라스 glasses sunglasses'], ['ribbon', '리본 머리끈 머리띠 목도리 스카프 넥타이 ribbon scarf tie'],
     ['hand', '장갑 gloves'], ['handbag', '핸드백 손가방 파우치 handbag purse pouch'], ['backpack', '가방 배낭 책가방 백팩 backpack bag'], ['luggage', '캐리어 여행가방 짐 luggage suitcase'],
-    ['briefcase', '서류가방 briefcase'], ['spool', '실 바늘 반짇고리 thread needle'], ['venetian-mask', '가면 마스크 탈 mask'],
+    ['briefcase', '서류가방 briefcase'], ['spool', '실 바늘 반짇고리 thread needle'], ['venetian-mask', '가면 탈 가면무도회 masquerade'],
     // accessories
     ['gem', '보석 반지 귀걸이 목걸이 팔찌 다이아 루비 사파이어 진주 펜던트 브로치 장신구 액세서리 악세서리 gem ring earring necklace bracelet jewel pendant'],
     ['crown', '왕관 티아라 crown tiara'], ['watch', '손목시계 watch'], ['clock', '시계 회중시계 clock'], ['alarm-clock', '알람 자명종 알람시계 alarm'], ['hourglass', '모래시계 hourglass'],
@@ -41,7 +41,7 @@ export const ITEM_ROWS = [
     ['key', '열쇠 키 카드키 마스터키 key'], ['lock', '자물쇠 잠금 lock padlock'], ['smartphone', '폰 핸드폰 휴대폰 스마트폰 전화기 phone smartphone cellphone'], ['laptop', '노트북컴퓨터 랩탑 컴퓨터 laptop computer'],
     ['tablet', '태블릿 패드 tablet'], ['headphones', '헤드폰 이어폰 헤드셋 headphones earphones'], ['camera', '카메라 사진기 camera'], ['radio', '라디오 무전기 radio'], ['tv', '텔레비전 티비 tv'],
     ['usb', '유에스비 메모리 usb'], ['battery', '배터리 건전지 보조배터리 battery'], ['plug', '충전기 플러그 charger plug'], ['cable', '케이블 전선 cable'], ['gamepad-2', '게임기 게임패드 gamepad console'],
-    ['cassette-tape', '테이프 카세트 녹음기 tape cassette'], ['disc-3', '음반 레코드 시디 cd record'], ['mic', '마이크 mic microphone'], ['flashlight', '손전등 랜턴 flashlight lantern'], ['lamp', '등 램프 등불 lamp'],
+    ['cassette-tape', '카세트테이프 카세트 녹음기 cassette'], ['disc-3', '음반 레코드 시디 cd record'], ['mic', '마이크 mic microphone'], ['flashlight', '손전등 랜턴 flashlight lantern'], ['lamp', '등 램프 등불 lamp'],
     // weapons-ish props
     ['sword', '검 칼 장검 단검 대검 도검 일본도 카타나 레이피어 sword blade katana dagger'], ['swords', '쌍검 swords'], ['pocket-knife', '주머니칼 나이프 과도 식칼 커터 커터칼 knife'],
     ['axe', '도끼 axe'], ['bow-arrow', '활 화살 석궁 bow arrow'], ['shield', '방패 shield'], ['crosshair', '총 권총 소총 엽총 탄약 총알 gun pistol rifle bullet ammo'], ['bomb', '폭탄 수류탄 화약 다이너마이트 bomb grenade'],

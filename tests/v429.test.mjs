@@ -101,6 +101,21 @@ test('4.31.3 a translator that swaps a reply\'s text brings the card back at the
     F.unmount();
 });
 
+test('5.1.1 a translator that drops the mark: the card comes back at the end of the reply, once', async () => {
+    const dom = page(), d = dom.window.document, seen = {};
+    const t = await setup({ apps: ['scene'], chat: chatOf([{ reply: '골목.' }, { user: '들어가자' }, { reply: '⟦shelf:Moon Toys⟧The door opened.\n"Hello."' }]) });
+    t.E.add(toy(seen));
+    globalThis.SillyTavern = { getContext: () => ({ extensionSettings: { meatball5: { on: true, hud: false, chips: true, apps: {} } }, getCurrentChatId: () => 'c1', saveMetadataDebounced() {}, chatMetadata: {} }) };
+    d.getElementById('chat').innerHTML = `<div class="mes" mesid="0"><div class="mes_text"><p>골목.</p></div></div><div class="mes" mesid="1"><div class="mes_text"><p>들어가자</p></div></div><div class="mes" mesid="2"><div class="mes_text"><p>문이 열렸다.</p><p>"안녕."</p></div></div>`;
+    const F = await import(src('ui/frame.js'));
+    F.mount(t.E); await wait();
+    const text = d.querySelector('.mes[mesid="2"] .mes_text');
+    assert.equal(text.querySelectorAll('.mb4-mid').length, 1, 'drawn although the shown text has no mark');
+    F.draw(); await wait();
+    assert.equal(text.querySelectorAll('.mb4-mid').length, 1, 'never twice');
+    F.unmount();
+});
+
 test('4.31.3 a cut never leaves half an emoji', async () => {
     const T = await import(src('core/text.js'));
     const c = T.clip('비 · 🌧 소나기', 5);
