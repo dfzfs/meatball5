@@ -26,3 +26,11 @@ test('5.1.1 the glance row: no «💰 0» for a purse nothing was written into',
     assert.equal(pick({ wallet: { cash: 0, log: [{ d: -5 }] } }).me.cash, 0);
     assert.equal(pick({ wallet: { cash: 1200, log: [] } }).me.cash, 1200);
 });
+
+test('5.1.1 📌 a promise for a weekday: due from today\'s weekday (Wednesday -> Sunday is 4 days)', async () => {
+    const { dueIn } = await import(src('apps/todo.js'));
+    assert.equal(dueIn('일요일 저녁에 장부 보기', 3), 4);
+    assert.equal(dueIn('다음 주 일요일', 3), 11);
+    assert.equal(dueIn('on Wednesday', 3), 7);
+    assert.equal(dueIn('일요일에', null), null, 'no weekday known: no deadline');
+});

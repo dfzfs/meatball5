@@ -14,9 +14,13 @@ const overlap = (a, b) => { const B = new Set(words(b)); return words(a).filter(
 const same = (a, b) => { const n = (x) => what(x).toLowerCase().replace(/[\s.,!?~·]+/g, ''); return !!n(a) && n(a) === n(b); };
 const who = (s) => { const t = String(s); return t.includes('=') ? t.slice(0, t.indexOf('=')).replace('>', ' → ') : ''; };
 // "when" in the promise -> days from now (null = no deadline said)
-export function dueIn(text) {
+// 5.1.1 a weekday («이번 주 일요일», «on Sunday») counts from today's weekday, when the story has one
+const WDAYS = [/\bsunday\b|일요일/, /\bmonday\b|월요일/, /\btuesday\b|화요일/, /\bwednesday\b|수요일/, /\bthursday\b|목요일/, /\bfriday\b|금요일/, /\bsaturday\b|토요일/];
+export const weekdayNow = (C) => (C?.cal?.wd == null ? null : (((C.cal.wd + (C.cal.n - C.cal.an)) % 7) + 7) % 7);
+export function dueIn(text, wd = null) {
     const t = String(text).toLowerCase();
     let m;
+    if (wd != null) { const w = WDAYS.findIndex((re) => re.test(t)); if (w >= 0) { let d = (w - wd + 7) % 7; if (d === 0 || /next|다음 ?주/.test(t)) d += /this|이번/.test(t) && d === 0 ? 0 : 7; return d; } }
     if ((m = t.match(/\bin (\d{1,2}) days?\b|(\d{1,2})\s*일\s*(?:뒤|후|안에)/))) return +(m[1] ?? m[2]);
     if ((m = t.match(/\bin (\d{1,2}) weeks?\b|(\d{1,2})\s*주\s*(?:뒤|후|안에)/))) return +(m[1] ?? m[2]) * 7;
     if (/day after tomorrow|모레/.test(t)) return 2;
@@ -50,7 +54,7 @@ export default {
         S.clock ??= newClock();
         if (k === 'time' || k === 'date') { tick(S.clock, k, v, i); return; }
         if (k === 'promise') {
-            const text = clip(v, 140), d = dueIn(text);
+            const text = clip(v, 140), d = dueIn(text, weekdayNow(S.clock));
             const pairOf = (s) => (String(s).includes('=') ? String(s).slice(0, String(s).indexOf('=')).replace(/\s+/g, '').toLowerCase() : '');
             if (!S.open.some((p) => pairOf(p.what) === pairOf(text) && (same(p.what, text) || overlap(p.what, text) >= Math.min(3, Math.max(1, words(text).length))))) S.open.push({ what: text, q: clip(q, 120), i, day: S.clock.day, due: d == null ? null : S.clock.day + d });
             if (S.open.length > 12) S.open.shift();
