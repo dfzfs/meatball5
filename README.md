@@ -82,6 +82,13 @@ https://github.com/dfzfs/meatball5
 
 <img src="docs/img/05_card.png" width="100%" alt="가게 카드">
 
+<img src="docs/img/07_loot.png" width="100%" alt="뒤지기 카드">
+
+### 🦠 감염
+아포칼립스에서 그 세계의 위협에게 물리거나 긁히면 이야기 시간으로 감염이 진행돼요(잠복 → 열 → 악화 → 변이). 치료하면 멈춰요.
+
+<img src="docs/img/08_infect.png" width="100%" alt="감염 카드">
+
 ### 🎒 인벤토리
 가진 물건은 픽셀 그림으로 보여요. 이름을 보고 코드가 그림을 골라요. 마음에 안 들면 물건을 눌러 직접 바꿀 수 있어요. 무게, 들 수 있는 양, 상하는 음식도 세요.
 
