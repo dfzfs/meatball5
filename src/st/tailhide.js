@@ -27,13 +27,37 @@ function plan(node, want, out) {
     }
     return want;
 }
+// 5.2.1 a translator (blue-lemonade, the browser's) drew its own words for the block too: «[ 🕗 afternoon · 📍 … ]»
+// came back as «[ 🕘 오후 · 📍 … ]», so the letters no longer match. The reply's stored text says a block is there, so
+// the block is found by its shape near the end instead: from the last «[ … 📅/🕗/📍 … ]» bar (or the block's own first
+// sign — 🏷 · 📌 · 👤 …) to the end, when that part is about as long as the block and holds nothing but its lines.
+const SIGNS = ['👤', '🚪', '🏷', '🤝', '📌', '✅'];
+const BAR = /\[[^\[\]]*(?:📅|📍|[\u{1F550}-\u{1F567}]|⏰|🕰)[^\[\]]*\]/u;
+function looseWant(el, mes) {
+    const tail = tailOf(mes), seen = bare(words(el)), t = bare(tail);
+    if (!t || seen.length < 2) return '';
+    const room = Math.max(t.length * 2.5, t.length + 40), from = Math.max(0, seen.length - Math.ceil(room));
+    const end = seen.slice(from);
+    const first = /^\s*\[/.test(tail) ? '[' : SIGNS.find((x) => tail.trimStart().startsWith(x));
+    if (!first) return '';
+    for (let i = end.indexOf(first); i >= 0; i = end.indexOf(first, i + 1)) {
+        const rest = end.slice(i);
+        if (first === '[' && !BAR.test(rest.slice(0, rest.indexOf(']') + 1))) continue;
+        let after = first === '[' ? rest.slice(rest.indexOf(']') + 1) : rest;
+        // what follows the bar: only the block's own lines (each opens with one of its signs)
+        if (after && !SIGNS.some((x) => after.startsWith(x))) continue;
+        return rest;
+    }
+    return '';
+}
 // Takes the block out of one drawn message. -> true when something was taken out
 export function stripDrawn(el, mes) {
     if (!el || !hasTail(mes)) return false;
-    const want = bare(tailOf(mes));
+    let want = bare(tailOf(mes));
     if (!want) return false;
     const seen = bare(words(el));
-    if (!seen.endsWith(want)) return false;          // the rule already hid it (or the drawn text ends otherwise)
+    if (!seen.endsWith(want)) want = looseWant(el, mes);   // the rule already hid it, or a translator reworded it
+    if (!want) return false;
     const out = [];
     if (plan(el, want, out) !== '') return false;
     for (const x of out) {

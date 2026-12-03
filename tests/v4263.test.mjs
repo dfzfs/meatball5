@@ -162,3 +162,24 @@ test('미트볼 순간: a dry run or a quiet call never touches the open talk; n
     assert.match(s, /function arm\(\) \{\n\s*if \(!S\.live\) return;/);
     assert.match(read('../meatball5-talk/moment/src/sheet.js'), /draft = root\.querySelector\('\.mbm-inrow > textarea'\)/);
 });
+
+test('5.2.1 a translator reworded the record block («🕗 afternoon» -> «🕘 오후»): it is still taken off the drawn copy, the story stays', async () => {
+    const dom = page(), d = dom.window.document;
+    const { stripDrawn } = await import(src('st/tailhide.js'));
+    const mes = '하루가 문을 열었다.\n\n<meatball5>\n[ 🕗 afternoon · 📍 등대 마을 광장 ]\n🏷 자리: 하루=서기\n</meatball5>';
+    const el = d.createElement('div');
+    el.innerHTML = '<p>하루가 문을 열었다.</p><p>[ 🕘 오후 · 📍 등대 마을 광장 ]<br><img alt="🏷" src="x.png"> 자리: 하루=서기</p>';
+    assert.equal(stripDrawn(el, mes), true);
+    assert.equal(el.textContent.trim(), '하루가 문을 열었다.');
+    // a story that only ends with brackets is left alone
+    const el2 = d.createElement('div');
+    el2.innerHTML = '<p>그녀가 말했다. [잠시 침묵]</p>';
+    assert.equal(stripDrawn(el2, mes), false);
+    assert.equal(el2.textContent, '그녀가 말했다. [잠시 침묵]');
+    // the block's lines without a bar (no date, time or place yet)
+    const mes3 = '둘은 웃었다.\n\n<meatball5>\n📌 약속: 하루>미나=내일 등대에서\n</meatball5>';
+    const el3 = d.createElement('div');
+    el3.innerHTML = '<p>둘은 웃었다.</p><p>📌 약속: 하루>미나=내일 등대 앞에서 만나기</p>';
+    assert.equal(stripDrawn(el3, mes3), true);
+    assert.equal(el3.textContent.trim(), '둘은 웃었다.');
+});

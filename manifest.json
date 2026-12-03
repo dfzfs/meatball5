@@ -6,7 +6,7 @@
     "js": "index.js",
     "css": "style.css",
     "author": "Meatball",
-    "version": "5.2.0",
+    "version": "5.2.1",
     "homePage": "https://github.com/dfzfs/meatball5",
     "auto_update": false,
     "generate_interceptor": "mb4KeepRecordsHome"

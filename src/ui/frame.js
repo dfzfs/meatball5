@@ -13,6 +13,7 @@ const chipOf = (c) => {
     return chipThing(t) || chipLine(t, own && t.replace(/^❓ /, '').startsWith(own) ? APP_LI[c.app] : '') || esc(t);
 };
 import { watchTheme } from '../st/look.js';
+import { stripDrawn } from '../st/tailhide.js';
 const unwatchTheme = () => watchTheme(false);
 
 let E = null, watcher = null, timer = null, panel = null, panelLoading = null;
@@ -276,7 +277,12 @@ export function mount(engine) {
             // 4.31.3 and inside a message: a translator that swaps the shown text brings the story's ⟦mark⟧ back (and drops
             // the card that stood there), so text that carries a mark is drawn again too
             const ours = (n) => n.classList?.contains('mb4-msg') || n.classList?.contains('mb4-cards') || n.classList?.contains('mb4-mid') || n.closest?.('.mb4-cards, .mb4-mid');
+            // 5.2.1 and the record block at a reply's end: a translator drawing its own words for it shows it again —
+            // it is taken out again (only from the drawn copy)
+            let tailT = null;
+            const tails = () => { clearTimeout(tailT); tailT = setTimeout(() => { try { const c = globalThis.SillyTavern?.getContext?.(); (c?.chat ?? []).forEach((m, i) => { if (m && !m.is_user) stripDrawn(chat.querySelector(`.mes[mesid="${i}"] .mes_text`), m.mes); }); } catch (e) { /* next time */ } }, 120); };
             watcher = new MutationObserver((list) => {
+                if (list.some((m) => m.target !== chat && [...m.addedNodes].some((n) => (n.nodeType === 3 || (n.nodeType === 1 && !ours(n))) && n.textContent?.trim()))) tails();
                 if (list.some((m) => (m.target === chat
                     ? [...m.addedNodes].some((n) => n.nodeType === 1 && !ours(n))
                     : [...m.addedNodes].some((n) => (n.nodeType === 3 || (n.nodeType === 1 && !ours(n))) && n.textContent?.includes('⟦'))))) later();
