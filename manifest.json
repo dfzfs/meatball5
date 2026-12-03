@@ -1,0 +1,13 @@
+{
+    "display_name": "미트볼 (Meatball)",
+    "loading_order": 40,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "Meatball",
+    "version": "5.1.1",
+    "homePage": "https://github.com/dfzfs/meatball5",
+    "auto_update": false,
+    "generate_interceptor": "mb4KeepRecordsHome"
+}
