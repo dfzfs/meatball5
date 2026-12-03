@@ -34,3 +34,10 @@ test('5.1.1 📌 a promise for a weekday: due from today\'s weekday (Wednesday -
     assert.equal(dueIn('on Wednesday', 3), 7);
     assert.equal(dueIn('일요일에', null), null, 'no weekday known: no deadline');
 });
+
+test('5.2 the version the code says is the one in manifest.json (style sheets are fetched by it)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const man = JSON.parse(readFileSync(new URL('../manifest.json', import.meta.url), 'utf8'));
+    const host = readFileSync(new URL('../src/st/host.js', import.meta.url), 'utf8');
+    assert.match(host, new RegExp(`VERSION = '${man.version.replace(/\./g, '\\.')}'`));
+});

@@ -453,7 +453,7 @@ function settle() {
 // A bundle that is also installed on its own (the old meatball5-* folder) is not loaded twice — whichever comes first
 // is used, the other one's apps are refused as «id-taken».
 const PACK_DIRS = { 'meatball5-game': 'game', 'meatball5-world': 'world', 'meatball5-talk': 'talk', 'meatball5-direct': 'direct' };
-const PACK_CSS = { game: 'game.css', talk: 'moment/style.css' };
+const PACK_CSS = { game: 'game.css' };   // (미트볼 순간 brings its own style sheet)
 const BUNDLED = new Set();
 export const bundled = (folder) => BUNDLED.has(folder);
 let packing = null;
