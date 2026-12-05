@@ -412,14 +412,46 @@ function panelBox() {
     }
     return el;
 }
+// 5.2.4 the phone's handle: its height is the person's (설정 › 화면, or dragged up and down), kept between the
+// application's top bar and the input row so neither covers it. Stored as a share of the screen's height.
+export const HANDLE_Y = 34, HANDLE_H = 46;
+export function handleTop(y = P_()?.handleY, H = window.innerHeight) {
+    const want = Number.isFinite(+y) && y !== null && y !== '' ? Math.max(0, Math.min(100, +y)) : HANDLE_Y;
+    let floor = H;
+    try { const f = document.getElementById('form_sheld')?.getBoundingClientRect(); if (f && f.height && f.top > 0) floor = f.top; } catch (e) { /* no input row */ }
+    const lo = topLine(), hi = Math.max(lo, floor - HANDLE_H - 8);
+    return Math.round(Math.max(lo, Math.min(hi, (H * want) / 100)));
+}
+const placeHandle = (el) => { el.style.top = `${handleTop()}px`; };
 function handleBox(on) {
     let el = document.getElementById('mb4-handle');
     if (!on) { el?.remove(); return null; }
     if (!el) {
         el = document.createElement('button'); el.id = 'mb4-handle'; el.className = 'mb4-ui'; el.dataset.act = 'handle'; el.setAttribute('aria-label', '미트볼 패널 열기');
-        el.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!isOpen()); });
+        el.title = '누르면 열고 닫아요 · 위아래로 끌면 옮겨져요';
+        // a tap opens or closes; a drag up or down moves it (and the tap that ends a drag does nothing)
+        let drag = null, moved = false;
+        el.addEventListener('pointerdown', (e) => { drag = { y: e.clientY, top: el.getBoundingClientRect().top, id: e.pointerId }; moved = false; });
+        el.addEventListener('pointermove', (e) => {
+            if (!drag || e.pointerId !== drag.id) return;
+            const dy = e.clientY - drag.y;
+            if (!moved && Math.abs(dy) < 8) return;
+            if (!moved) { moved = true; try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine without */ } }
+            e.preventDefault();
+            el.style.top = `${handleTop(((drag.top + dy) / window.innerHeight) * 100)}px`;
+        });
+        const end = () => {
+            if (!drag) return;
+            drag = null;
+            if (!moved) return;
+            P_().handleY = Math.round((el.getBoundingClientRect().top / window.innerHeight) * 1000) / 10;
+            saveCfg();
+        };
+        el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+        el.addEventListener('click', (e) => { e.stopPropagation(); if (moved) { moved = false; return; } setOpen(!isOpen()); });
         document.body.append(el);
     }
+    placeHandle(el);
     return el;
 }
 function cornerBox(on) {

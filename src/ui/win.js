@@ -882,6 +882,8 @@ function drawSet(body) {
             <label class="mb4-label">위치</label>${seg('pside', [['right', '오른쪽'], ['left', '왼쪽']], c.side === 'left' ? 'left' : 'right')}
             <label class="mb4-label">펼쳤을 때</label>${seg('pmode', [['over', '덮기'], ['push', '밀기']], P.mode === 'push' ? 'push' : 'over')}
             ${kit.hint('덮기: 채팅 위에 살짝 얹혀요. 밀기: 채팅 칸이 옆으로 비켜요. 접으면 가장자리에 아이콘 줄만 남아요.')}
+            ${panelMod.narrow() ? `<label class="mb4-label">손잡이 높이 <small>${Math.round(Number.isFinite(+P.handleY) && P.handleY !== null ? +P.handleY : panelMod.HANDLE_Y)}%</small></label><div class="mb4-btnrow"><input type="range" min="0" max="100" step="1" value="${Number.isFinite(+P.handleY) && P.handleY !== null ? +P.handleY : panelMod.HANDLE_Y}" data-phandle style="flex:1"><button class="mb4-btn ghost sm" data-phandle-reset>처음대로</button></div>
+            ${kit.hint('휴대폰 가장자리의 😼 손잡이 높이예요. 손잡이를 위아래로 끌어도 옮겨져요. 상단바나 입력 칸에는 안 겹쳐요.')}` : ''}
             ${panelMod.narrow() ? '' : `<label class="mb4-label">배치</label>${seg('playout', [['panel', '패널'], ['corner', '모서리 게임형']], P.layout === 'corner' ? 'corner' : 'panel')}
             ${kit.hint('모서리 게임형은 PC의 넓은 화면에서만 돼요. 채팅 옆에 자리가 모자라면 저절로 패널로 보여요. 휴대폰에서는 늘 가장자리 패널이에요.')}`}
             <label class="mb4-label">글꼴</label>${seg('pfont', FONTS, fontMode())}
@@ -953,6 +955,9 @@ function drawSet(body) {
     const panelSet = (fn) => { fn(); saveCfg(); paint(); R.redrawFrame?.(); document.dispatchEvent(new CustomEvent('mb4:settings')); root.classList.toggle('mb4-left', c.side === 'left'); draw(true); };
     body.querySelector('[data-pshow]')?.addEventListener('change', (e) => panelSet(() => { P.show = e.target.checked; }));
     body.querySelectorAll('[data-pside]').forEach((b) => b.addEventListener('click', () => panelSet(() => { c.side = b.dataset.pside === 'left' ? 'left' : 'right'; })));
+    body.querySelector('[data-phandle]')?.addEventListener('input', (e) => { P.handleY = +e.target.value; const h = document.getElementById('mb4-handle'); if (h) h.style.top = `${panelMod.handleTop()}px`; const l = e.target.closest('.mb4-btnrow')?.previousElementSibling?.querySelector('small'); if (l) l.textContent = `${P.handleY}%`; });
+    body.querySelector('[data-phandle]')?.addEventListener('change', () => saveCfg());
+    body.querySelector('[data-phandle-reset]')?.addEventListener('click', () => panelSet(() => { delete P.handleY; }));
     body.querySelectorAll('[data-pmode]').forEach((b) => b.addEventListener('click', () => panelSet(() => { P.mode = b.dataset.pmode === 'push' ? 'push' : 'over'; })));
     body.querySelectorAll('[data-playout]').forEach((b) => b.addEventListener('click', () => panelSet(() => { P.layout = b.dataset.playout === 'corner' ? 'corner' : 'panel'; })));
     body.querySelectorAll('[data-pfont]').forEach((b) => b.addEventListener('click', () => panelSet(() => { c.font = b.dataset.pfont === 'theme' ? 'theme' : 'pdh'; })));

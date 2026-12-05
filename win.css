@@ -458,7 +458,11 @@ textarea.mb4-input { resize: vertical; min-height: 44px; }
 .mb4-notepre { margin: 2px 12px 8px; max-height: 40vh; overflow: auto; white-space: pre-wrap; font-size: calc(10px * var(--mb-k, 1)); }
 
 /* home grid: small icons, apps and folders (the dots are the same three as above) */
-.mb4-sharekey { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mb4-sharekey { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+/* 5.2.4 the 「배치 바꾸기」 link keeps one line and goes to the right (on a phone the legend takes two lines) */
+.mb4-sharekey .mb4-link { flex: none; margin-left: auto; white-space: nowrap; }
+/* 5.2.4 a top-bar button hidden for now (📌 on a phone) stays hidden: .mb4-ico's own display won over [hidden] */
+.mb4-ico[hidden] { display: none !important; }
 .mb4-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 6px; margin: 4px 0 16px; padding: 14px 6px; border-radius: 18px; background: var(--card); }
 .mb4-win .mb4-cell { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 0; border: 0; background: transparent !important; color: var(--fg) !important; cursor: pointer; font-family: inherit !important; height: auto !important; }
 .mb4-cell > .mb4-app-ico { position: relative; overflow: visible; width: 52px; height: 52px; border-radius: 15px; font-size: calc(21px * var(--mb-k, 1)); }
@@ -833,3 +837,4 @@ textarea.mb4-input { resize: vertical; min-height: 44px; }
     .mb4-btnrow > :is(small, span, label):not(.mb4-sw) { flex: 1 1 100% !important; }
     .mb4-btnrow > :is(small, span, label):not(.mb4-sw) ~ :is(select, button, input) { margin-left: auto; }
 }
+#mb4-win input[data-phandle] { accent-color: var(--a); min-width: 0; }
