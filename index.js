@@ -1,6 +1,6 @@
 // Meatball — entry point. Kept tiny on purpose: with the master switch off, this file and the settings row are
 // all that runs. The engine (src/st/runtime.js) and the mini window (src/ui/win.js) are imported only when needed.
-import { ctx, cfg, saveCfg, toast, store, cardKey } from './src/st/host.js';
+import { ctx, cfg, saveCfg, toast, store, cardKey, leaveStDrawer } from './src/st/host.js';
 import { paint, unpaint } from './src/st/look.js';
 import { tailsOut, fingerprint } from './src/core/text.js';
 
@@ -102,7 +102,7 @@ function mountSettings() {
     const box2 = document.getElementById('mb4-on');
     box2.checked = cfg().on;
     box2.addEventListener('change', () => power(box2.checked));
-    document.getElementById('mb4-open-set').addEventListener('click', () => openWin(cfg().asked ? 'set' : 'ask', 'open'));
+    document.getElementById('mb4-open-set').addEventListener('click', async (e) => { await leaveStDrawer(e.currentTarget); openWin(cfg().asked ? 'set' : 'ask', 'open'); });
 }
 function mountLauncher() {
     const menu = document.getElementById('extensionsMenu');

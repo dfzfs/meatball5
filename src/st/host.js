@@ -1,7 +1,7 @@
 // Everything that touches the chat application lives in src/st/. This file: saved settings and per-chat data.
 export const KEY = 'meatball5';
 export const OLD_KEY = 'meatball4';   // 미트볼 4: read once to carry a chat over (copied, never changed)          // settings key, chat-metadata key, prompt-slot prefix: all our own
-export const VERSION = '5.2.4';
+export const VERSION = '5.2.5';
 
 export const ctx = () => globalThis.SillyTavern.getContext();
 
@@ -94,6 +94,19 @@ export const saveChat = () => {
 export const cardKey = () => { try { const c = ctx(); return c.groupId ? `g:${c.groupId}` : c.characters?.[c.characterId]?.avatar ? `c:${c.characters[c.characterId].avatar}` : ''; } catch (e) { return ''; } };
 export const names = () => { const c = ctx(); return { user: c.name1 ?? '', char: c.name2 ?? '' }; };
 export const profiles = () => (ctx().extensionSettings?.connectionManager?.profiles ?? []).map((p) => ({ id: p.id, name: p.name ?? p.id }));
+// 5.2.5 SillyTavern's own top-bar drawers (확장 · 설정 …) lie over everything of ours (z 4005), and putting one away
+// later (a tap outside) took our window with it. Asked from inside one, it is put away first; a pinned one stays.
+export async function leaveStDrawer(from = null) {
+    try {
+        const box = from?.closest?.('.drawer-content') ?? document.querySelector('#top-settings-holder .drawer-content.openDrawer');
+        if (!box?.classList.contains('openDrawer') || box.classList.contains('pinnedOpen')) return false;
+        const t = box.closest('.drawer')?.querySelector(':scope > .drawer-toggle');
+        if (!t) return false;
+        t.click();
+        await new Promise((ok) => setTimeout(ok, 80));   // (its closing has started: our window opens on top of nothing)
+        return true;
+    } catch (e) { return false; }
+}
 export const toast = (msg, kind = 'info') => { try { globalThis.toastr?.[kind]?.(msg, '미트볼'); } catch (e) { /* notices are optional */ } };
 
 // Traces of earlier generations in this chat (read-only; never changed or removed).

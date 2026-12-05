@@ -91,3 +91,19 @@ test('설정 › 화면: the handle height is a slider on a phone (and 처음대
     assert.equal(c.panel.handleY, undefined);
     win.close(); panel.unmount();
 });
+
+test('5.2.5 asked from inside SillyTavern\'s 확장 drawer, the drawer is put away first (it lies over us and took the window with it)', async () => {
+    const dom = page(), d = dom.window.document;
+    d.body.insertAdjacentHTML('beforeend', `<div id="top-settings-holder"><div id="extensions-settings-button" class="drawer"><div class="drawer-toggle"></div><div id="rm_extensions_block" class="drawer-content openDrawer"><div id="mb4-open-set"></div></div></div>
+        <div id="other" class="drawer"><div class="drawer-toggle"></div><div class="drawer-content openDrawer pinnedOpen"><i id="pinned"></i></div></div></div>`);
+    let closed = 0;
+    d.querySelector('#extensions-settings-button > .drawer-toggle').addEventListener('click', () => { closed++; d.getElementById('rm_extensions_block').classList.replace('openDrawer', 'closedDrawer'); });
+    d.querySelector('#other > .drawer-toggle').addEventListener('click', () => { closed += 10; });
+    const { leaveStDrawer } = await import(src('st/host.js'));
+    assert.equal(await leaveStDrawer(d.getElementById('mb4-open-set')), true);
+    assert.equal(closed, 1);
+    assert.equal(await leaveStDrawer(d.getElementById('mb4-open-set')), false, 'already away: nothing pressed again');
+    assert.equal(await leaveStDrawer(d.getElementById('pinned')), false, 'a pinned drawer stays');
+    assert.equal(closed, 1);
+    assert.match(read('index.js'), /addEventListener\('click', async \(e\) => \{ await leaveStDrawer\(e\.currentTarget\); openWin\(/);
+});
