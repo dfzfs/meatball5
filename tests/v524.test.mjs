@@ -107,3 +107,9 @@ test('5.2.5 asked from inside SillyTavern\'s 확장 drawer, the drawer is put aw
     assert.equal(closed, 1);
     assert.match(read('index.js'), /addEventListener\('click', async \(e\) => \{ await leaveStDrawer\(e\.currentTarget\); openWin\(/);
 });
+
+test('5.2.6 사탕 theme with SillyTavern\'s blur switched off: the glass is all but solid (no chat words showing through)', () => {
+    const t = read('theme.css');
+    assert.match(t, /:root\.mb4-th-candy body\.no-blur :is\(\.mb4-ui, \.mb4-pop\) \{ --mb-surface: color-mix\(in srgb, var\(--mb4-surface, #fffdf9\) 94%, transparent\); \}/);
+    assert.match(t, /:root\.mb4-th-candy body\.no-blur \.mbm \{ --m-surface: color-mix\(in srgb, var\(--mb4-surface, #fffdf9\) 94%, transparent\); \}/);
+});
