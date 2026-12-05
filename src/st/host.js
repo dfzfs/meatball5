@@ -1,7 +1,7 @@
 // Everything that touches the chat application lives in src/st/. This file: saved settings and per-chat data.
 export const KEY = 'meatball5';
 export const OLD_KEY = 'meatball4';   // 미트볼 4: read once to carry a chat over (copied, never changed)          // settings key, chat-metadata key, prompt-slot prefix: all our own
-export const VERSION = '5.2.6';
+export const VERSION = '5.2.7';
 
 export const ctx = () => globalThis.SillyTavern.getContext();
 

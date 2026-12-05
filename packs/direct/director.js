@@ -25,7 +25,8 @@ export const BOOST = [
     ['world', '🌍 세계가 반응', 'The world reacts: places, crowds, rumours and consequences respond to what happened'],
     ['voice', '🗣 말투 살리기', 'Every character sounds like themselves: word choice, rhythm and habits of speech stay distinct'],
     ['subtext', '🎭 속마음은 행동으로', 'Feelings shown through small physical details and subtext rather than stated outright'],
-    ['sense', '🌿 감각 묘사', 'Rich sensory detail: sound, smell, touch, temperature, light'],
+    ['literary', '📖 문학처럼', 'Literary-fiction prose: plain, exact words; the moments that matter given room and the rest passed over; feelings left under the surface; nothing explained, summed up or underlined'],
+    ['sense', '🌿 감각 묘사', 'Sensory detail (sound, smell, touch, temperature, light): a few exact ones, chosen for the mood, never a catalogue'],
     ['twist', '🔀 반전', 'Bring in an unexpected but fitting turn or complication when the scene allows'],
     ['pace', '⏱ 빠른 전개', 'Keep the pace brisk: less description, more happening'],
     ['humor', '😄 유머', 'Light humour that fits the characters is welcome'],
@@ -39,7 +40,7 @@ export const BOOST = [
     ['html', '🎨 HTML 카드', 'Where it fits the story, show things visually with self-contained inline HTML and CSS (a letter, a phone screen, a sign); no scripts'],
 ];
 export const SETS = [['plain', '기본', {}], ['talk', '대화극', { reach: 'upto', boost: ['talk', 'voice', 'memory'] }], ['movie', '영화처럼', { boost: ['pace', 'sense', 'hook', 'twist'] }],
-    ['novel', '소설처럼', { size: 'long', boost: ['subtext', 'sense', 'breath', 'foreshadow'] }], ['drama', '드라마', { boost: ['conflict', 'spark', 'hook', 'npc'] }], ['quick', '짧고 빠르게', { size: 'short', boost: ['pace', 'humor'] }]];
+    ['novel', '소설처럼', { size: 'long', boost: ['literary', 'subtext', 'breath', 'foreshadow'] }], ['drama', '드라마', { boost: ['conflict', 'spark', 'hook', 'npc'] }], ['quick', '짧고 빠르게', { size: 'short', boost: ['pace', 'humor'] }]];
 // ── rules about the AI's habits. auto = sent only for the reply right after one slipped · always · off ─────────
 export const RULES = [
     { id: 'kiddo', name: '유아화 금지', en: 'No dumbing down', text: 'Do not make the user\'s character dim, ditzy or helpless: no cluelessness, no wide-eyed confusion, no needing simple things explained, no clumsy cuteness the user did not write.', re: /어리둥절|고개를 갸웃|눈을 (동그랗게|깜빡)|멍하니|헤헤|무슨 말인지 (몰라|모르)|천천히 (다시 )?설명|bewildered|tilt(ed|s) (her|his|their) head|blinked (owlishly|in confusion)|clueless/i },

@@ -136,11 +136,28 @@ export function spars(text) {
     return (t.pat >= 3 && t.pat >= t.lines * 0.1) || (t.long >= 3 && t.long >= t.lines / 2);
 }
 
+// ── the body doing the feeling: flushing, hearts pounding, breath catching, over and over ─────────────────
+// Once or twice a story it lands; in every reply it turns people into thermometers and leaves nothing for what they
+// do or say. Counted in the narration and the talk alike.
+const TELLS = [
+    /\b(?:flush(?:ed|ing)|blush(?:ed|ing)?|went (?:red|pink|scarlet|crimson)|turned (?:red|pink|scarlet|crimson)|reddened|heat (?:crept|crawled|climbed|rose|flooded|rushed|spread|pooled)|(?:his|her|their|my) (?:ears|cheeks|face|neck|throat) (?:burned|burning|went hot|heated|reddened|flamed)|pulse (?:jumped|leapt|leaped|kicked|hammered|raced|stuttered|thrummed)|heart (?:hammered|pounded|raced|lurched|skipped|stuttered|slammed|thudded|squeezed|clenched)|breath (?:caught|hitched|snagged|stalled|stuttered|stopped)|(?:caught|held) (?:his|her|their|my) breath|forgot (?:how )?to breathe)\b/gi,
+    /귀(?:끝|끝까지|가|이)? ?(?:빨개|붉어|달아오|화끈)|얼굴(?:이|에|까지)? ?(?:빨개|붉어|화끈|달아오|열이 올)|(?:볼|뺨)(?:이|에)? ?(?:빨개|붉어|달아오|화끈)|목(?:덜미|선)?(?:가|이|까지)? ?(?:빨개|붉어|달아오)|심장(?:이)? ?(?:쿵|두근|쿵쾅|미친 듯|내려앉|덜컹|터질)|숨(?:이|을)? ?(?:막혔|멎|턱 막|들이켰|삼켰|걸렸)|맥박(?:이)? ?(?:빨라|뛰|치솟)/g,
+];
+const tellsIn = (text) => TELLS.reduce((n, re) => n + (String(text ?? '').match(re) ?? []).length, 0);
+// ── narration that explains what a look, a silence or an act meant, or why someone did it ─────────────────
+const EXPLAIN = [
+    /\bas if to say\b|\bas though to say\b|\bwhich (?:meant|was (?:his|her|their) way of)\b|\b(?:it|that|this) was (?:his|her|their) way of\b|\bmeaning (?:that )?(?:he|she|they|it|i)\b|\b(?:the|that|a) (?:look|silence|glance|gesture|smile|pause) (?:said|meant|told)\b|\bin other words\b|\b(?:he|she|they) (?:did|said) (?:it|that|this) (?:because|so that)\b|\bwhat (?:he|she|they) (?:really )?meant was\b/gi,
+    /(?:라는|다는|는|란) ?(?:뜻|의미)(?:이었다|였다|였고|이었고)|(?:라는|다는) ?(?:신호|표시|증거)(?:였다|이었다)|(?:말하는|말해 주는|말해주는) (?:것 같았다|듯했다)|(?:눈빛|침묵|미소|시선|한숨)(?:이|은|는|가)? ?(?:말해 주|말해주|말하고 있|대신 말)|(?:그건|그것은|이건) [^.\n]{0,30}(?:때문이었다|까닭이었다)/g,
+];
+const explainsIn = (text) => EXPLAIN.reduce((n, re) => n + (String(text ?? '').match(re) ?? []).length, 0);
+
 // texts: the last replies, oldest first.
 //   nums    figures written in 3 of the last 6 replies, or in both of the last two (4 at most, as written)
 //   recall  2 of the last 3 replies reached back three times or more
 //   dense   2 of the last 3 replies measured or counted nearly everything
 //   spar    one of the last 5 replies cites, builds a case or bargains in a real share of its talk (see spars)
+//   tells   2 of the last 3 replies let the body do the feeling three times or more (or the last one, five times)
+//   plain   2 of the last 3 replies explain what an act or a silence meant twice or more
 //   rep     4-word phrases in two of the last three replies · open: the last two opened the same way
 export function wornOf(texts) {
     const list = (texts ?? []).slice(-6), n = list.length, count = new Map(), raw = new Map(), late = new Map();
@@ -152,6 +169,8 @@ export function wornOf(texts) {
         recall: last3.filter((t) => recalls(t) >= 3).length >= 2,
         dense: last3.filter(heavy).length >= 2,
         spar: list.slice(-5).some(spars),
+        tells: last3.filter((t) => tellsIn(t) >= 3).length >= 2 || tellsIn(last3.at(-1)) >= 5,
+        plain: last3.filter((t) => explainsIn(t) >= 2).length >= 2,
         rep: last3.length >= 2 ? repeated(last3) : [],
         open: last3.length >= 2 ? sameOpening(last3) : '',
     };
@@ -164,7 +183,8 @@ export const KINDS = [
     { id: 'recall', ko: '자꾸 옛날 얘기', icon: '🕰', always: true, hint: '회상 · 「그때」 · 「몇 년 전」이 쌓일 때' },
     { id: 'dense', ko: '뭐든 재고 세기', icon: '📏', always: true, hint: '몇 걸음 · 몇 초 · 몇 인치처럼 다 잴 때' },
     { id: 'spar', ko: '따지는 말싸움', icon: '⚖️', always: true, hint: '「아까 네가 그랬잖아」 · 「만약 …하면」' },
-    { id: 'plain', ko: '설명하는 서술', icon: '🗣', always: true, hint: '눈짓 · 침묵의 뜻을 서술이 풀어 줄 때 (따로 세지 않음 · 「늘」일 때만)' },
+    { id: 'tells', ko: '몸이 대신 느끼기', icon: '🫠', always: false, hint: '얼굴이 붉어짐 · 심장이 쿵 · 숨이 막힘이 답마다 쌓일 때' },
+    { id: 'plain', ko: '설명하는 서술', icon: '🗣', always: true, hint: '눈짓 · 침묵의 뜻이나 행동의 까닭을 서술이 풀어 줄 때' },
 ];
 const LINE = {
     rep: (w) => `Recent replies reused this wording: ${w.rep.map((p) => `"${p}"`).join(', ')}. Do not use it or a close variant in this reply.`,
@@ -173,12 +193,13 @@ const LINE = {
     recall: () => 'Past: this reply stays in its own present. One brief glance back at most; no listing of old events, no remembered places, no "how long it has been". What a character knows shows only in what they do now.',
     dense: () => 'Do not measure. No inches, steps, breaths, seconds or minutes counted out, no "three inches", "for three beats". Say it the way a person would (a little, close, a moment, a few steps). Numbers only where people really use them: a room number, a time on the clock, a price said aloud.',
     spar: () => 'Talk: people here do not argue like lawyers. Nobody quotes back what the other said or did earlier, nobody lays out reasons, conditions or consequences ("if you…, I\'ll…"). Keep the back-and-forth going; each line is short and alive — it answers sideways, trails off, teases, or lands on nothing.',
+    tells: () => 'The body has been doing the feeling: flushing, pounding hearts, caught breath, reply after reply. In this reply use one such signal at most, or none. Let what people do, say and leave unsaid carry it.',
     plain: () => 'Narration shows and does not explain. No sentence spells out why someone did something or what a look or a silence meant; the act, the line or the silence is enough.',
 };
-// mode per kind: 'auto' (only while the habit lasts) · 'always' · 'off'. Defaults: auto for all but plain (off).
-export const modeOf = (cfg, id) => cfg?.modes?.[id] ?? (id === 'plain' ? 'off' : 'auto');
+// mode per kind: 'auto' (only while the habit lasts) · 'always' · 'off'. Defaults: auto for all.
+export const modeOf = (cfg, id) => cfg?.modes?.[id] ?? 'auto';
 const pastAsked = (t) => /remember|memor|recall|flashback|기억|회상|과거|옛날|그때/i.test(String(t ?? ''));
-const active = (w, id) => (id === 'rep' ? w.rep.length > 0 : id === 'open' ? !!w.open : id === 'nums' ? w.nums.length > 0 : id === 'plain' ? false : !!w[id]);
+const active = (w, id) => (id === 'rep' ? w.rep.length > 0 : id === 'open' ? !!w.open : id === 'nums' ? w.nums.length > 0 : !!w[id]);
 function found(env) {
     const w = wornOf(env.recent(6));
     const okay = optList(env.cfg, 'okay', []).map((x) => x.name.toLowerCase()).filter(Boolean);
