@@ -62,7 +62,7 @@ test('5.2.8 lengths are told in words, and there is a very long one that goes de
     assert.deepEqual(ids, ['auto', 'short', 'mid', 'long', 'xl']);
     for (const [id, , t] of OPT.size) if (id !== 'auto') assert.match(t, /\d[\d,]* to [\d,]+ words/);
     const xl = styleLines({ pick: { size: 'xl' } }).join(' ');
-    assert.match(xl, /1,600 to 2,300 words/);
+    assert.match(xl, /1,400 to 2,000 words/);
     assert.match(xl, /Do not fill it with recaps/);
     assert.ok(!/paragraphs or more/.test(styleLines({ pick: { size: 'long' } }).join(' ')));
 });

@@ -18,12 +18,12 @@ export const OPT = {
         ['one', '한 답에 기승전결', 'Tell the whole scene in this reply, beginning to end: setup, development, turn and close']],
     pov: [['auto', '알아서', ''], ['first', '1인칭', 'Write in first person, from the point of view of the main other character in the scene'], ['third', '3인칭 한 명씩', 'Write in close third person, staying with one character at a time'], ['omni', '전지적', 'Write in third person that can move between characters and show what each one thinks']],
     reach: [['auto', '알아서', ''], ['upto', '인풋까지만', 'Write only as far as the user\'s message goes, then stop. Do not go past it or decide what the user\'s character does next'], ['beyond', '인풋 다음도', 'After what the user\'s message covers, carry the story on a little further on your own']],
-    // 5.2.8 lengths in words (and Korean letters), not paragraphs: a paragraph count let long replies come back at
+    // 5.2.8 lengths in words (a model tends to run a quarter over the number it is given, so the ranges sit a little low) (and Korean letters), not paragraphs: a paragraph count let long replies come back at
     // half the size, and a long reply was filled with recaps and new events instead of more of the scene itself.
     size: [['auto', '알아서', ''], ['short', '짧게', 'Reply length: short, about 150 to 300 words (in Korean, about 500 to 1,000 characters)'],
         ['mid', '보통', 'Reply length: medium, about 400 to 700 words (in Korean, about 1,300 to 2,300 characters)'],
         ['long', '길게', `Reply length: long, about 900 to 1,300 words (in Korean, about 3,000 to 4,500 characters). ${DEEP}`],
-        ['xl', '아주 길게', `Reply length: very long, about 1,600 to 2,300 words (in Korean, about 5,500 to 8,000 characters), like a full chapter section. ${DEEP}`]],
+        ['xl', '아주 길게', `Reply length: very long, about 1,400 to 2,000 words (in Korean, about 5,000 to 7,000 characters), like a full chapter section. ${DEEP}`]],
 };
 export const BOOST = [
     ['talk', '💬 대사 많이', 'More dialogue and back-and-forth: characters react to each other in what they say, not only in narration'],
