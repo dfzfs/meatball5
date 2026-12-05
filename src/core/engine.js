@@ -403,7 +403,8 @@ export class Engine {
         }
         return n;
     }
-    paused() { const st = this.host.store(false), c = this.host.cfg(); return !!c.paused || !!st?.off; }
+    // 5.2.3 「기본은 꺼 두기」 (c.offNew): only chats switched on one by one (st.chatOn) are read
+    paused() { const st = this.host.store(false), c = this.host.cfg(); return !!c.paused || (c.offNew ? st?.chatOn !== true : !!st?.off); }
 
     // ── reader ──
     // Reads the newest unread replies, one call each, at most `max`. Returns how many calls were made.

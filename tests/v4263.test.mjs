@@ -150,17 +150,17 @@ test('route words: «stairs», «trail», «business» are not flights, trains o
 });
 
 test('미트볼 순간: every block leaves the saved text, and a name may hold an apostrophe', async () => {
-    const P = await import(new URL('../../meatball5-talk/moment/src/parse.js', import.meta.url).href);
+    const P = await import(new URL('../packs/talk/moment/src/parse.js', import.meta.url).href);
     assert.equal(P.stripMoment('가\n<moment who="a">x</moment>\n나\n<moment who="b">y</moment>'), '가\n나');
     assert.equal(P.parseMoment('<moment type="talk" who="Jo\'anne">\nline: 안녕\nend: no\n</moment>').who, "Jo'anne");
     assert.equal(P.parseMoment('<moment type=talk who=“도윤”>\nline: 응\n</moment>').who, '도윤');
 });
 
 test('미트볼 순간: a dry run or a quiet call never touches the open talk; nothing is put back once stopped', () => {
-    const s = read('../meatball5-talk/moment/src/moment.js');
+    const s = read('packs/talk/moment/src/moment.js');
     assert.match(s, /function beforeGen\(type, opts, dry\) \{\n[^\n]*\n\s*if \(dry \|\| type === 'quiet' \|\| opts\?\.quiet_prompt\) return;/);
     assert.match(s, /function arm\(\) \{\n\s*if \(!S\.live\) return;/);
-    assert.match(read('../meatball5-talk/moment/src/sheet.js'), /draft = root\.querySelector\('\.mbm-inrow > textarea'\)/);
+    assert.match(read('packs/talk/moment/src/sheet.js'), /draft = root\.querySelector\('\.mbm-inrow > textarea'\)/);
 });
 
 test('5.2.1 a translator reworded the record block («🕗 afternoon» -> «🕘 오후»): it is still taken off the drawn copy, the story stays', async () => {

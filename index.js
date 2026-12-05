@@ -16,6 +16,14 @@ globalThis.mb4KeepRecordsHome = (chat) => { if (Array.isArray(chat)) for (let i 
 //   globalThis.MeatballPack.lore() -> { on, text, at }   (4.22) 📘 설정집 of the chat on screen, read-only: `on` = Meatball and the
 //   설정집 app are switched on · `text` = the book ('' when not built yet, or when off) · `at` = when it was built (ms; 0 = unknown)
 globalThis.MeatballPack = Object.freeze({
+    // 5.2.2 another extension's own quiet call (「미트볼 순간」's talk turns) must not carry the story note: «길게 · 장면 이어서»
+    // turned a one-line answer into novel prose. hush(fn): the note slots are emptied while fn runs, then put back.
+    hush: async (fn) => {
+        const E = runtime?.engine;
+        if (!E) return fn();
+        try { E.clear(); } catch (e) { /* nothing was placed */ }
+        try { return await fn(); } finally { try { E.refresh(); } catch (e) { /* the next reply puts it back */ } }
+    },
     conpack: () => { try { return cfg().conpack === true; } catch (e) { return false; } },
     lore: () => {
         try {

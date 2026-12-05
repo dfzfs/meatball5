@@ -92,9 +92,9 @@ test('SillyTavern\'s dialogs are never shifted or clipped by us: no rule of ours
     }
     assert.ok(seen > 800, 'the stylesheets were really read');
     // in code: only the chat column's own margin · width are ever set (and put back); never <body> / <html> boxes, never scrollIntoView (it can move the page itself)
-    const js = ['src/ui/panel.js', 'src/ui/win.js', 'src/ui/frame.js', '../meatball5-world/map.js', 'src/ui/lovenote.js'].map(read).join('\n');
+    const js = ['src/ui/panel.js', 'src/ui/win.js', 'src/ui/frame.js', 'packs/world/map.js', 'src/ui/lovenote.js'].map(read).join('\n');
     assert.doesNotMatch(js, /document\.(body|documentElement)\.style\.(transform|filter|contain|zoom|position|left|right|margin|width|overflow)/);
-    assert.doesNotMatch(read('src/ui/panel.js') + read('../meatball5-world/map.js'), /\.scrollIntoView\(/);
+    assert.doesNotMatch(read('src/ui/panel.js') + read('packs/world/map.js'), /\.scrollIntoView\(/);
     // our layers stay under SillyTavern's dialogs and menus (its top bar is 3005; a dialog is on the top layer)
     for (const [, body] of rules(read('style.css') + read('win.css'))) { const z = /z-index:\s*(\d+)/.exec(body); if (z) assert.ok(+z[1] <= 4100); }
 });
@@ -415,7 +415,7 @@ test('panel: a tap on the place in 시간·장소 opens the map inside where the
 test('4.23: versions, and the map\'s old pictures are not used any more', () => {
     assert.match(JSON.parse(read('manifest.json')).version, /^5\.\d+\.\d+$/);
     assert.match(read('src/st/host.js'), /VERSION = '5\.\d+\.\d+'/);
-    const map = read('../meatball5-world/map.js');
+    const map = read('packs/world/map.js');
     assert.doesNotMatch(map, /board\.js|elev\.js|img\/tiles|tile_/);
 });
 test('the window\'s stylesheet does not restyle the panel: a class both use is scoped to the window there', () => {

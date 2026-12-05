@@ -2,7 +2,7 @@
 // settings, each app's own screen, the bag, 오늘 현황. It is not a dialog: the chat stays usable and keeps scrolling
 // behind it. One at a time; a click outside it or Esc puts it away. On a narrow screen it opens inside the drawer.
 // (Until 4.20 this was «the phone»; every screen the phone had is here, the phone's shell is gone.)
-import { ctx, cfg, saveCfg, store, saveChat, hasChat, profiles, names, toast, VERSION, KEY } from '../st/host.js';
+import { ctx, cfg, saveCfg, store, saveChat, hasChat, profiles, names, toast, VERSION, KEY, offHere, setHere } from '../st/host.js';
 import { whoCard, wireWho, whoBar, wireWhoBar } from './who.js';
 import { worldCard, wireWorld } from './world.js';
 import { BUILTIN, PRESETS, COST, SHELVES, SHARED, entryOf, homeOf, BUNDLES, GAME_APPS } from '../apps/catalog.js';
@@ -328,7 +328,9 @@ function drawHome(body) {
     // an app that is off while the story keeps talking about its subject (words counted by code; see core/suggest.js)
     let sug = null;
     try { sug = chat && cfg().tips !== false ? suggest((R.engine.host.chat() ?? []).filter((m) => m && !m.is_user && !m.is_system).slice(-6).map((m) => String(m.mes ?? '')), (id) => R.isOn(id), cfg().noSug ?? {}) : null; } catch (e) { sug = null; }
-    body.innerHTML = `${E.paused() ? '<div class="mb4-banner">⏸ 멈춤 중이에요. AI에 아무것도 보내지 않아요.</div>' : ''}
+    // 5.2.3 a chat that is only resting here (not the whole of Meatball) gets its switch right on the banner
+    const restHere = chat && !cfg().paused && offHere();
+    body.innerHTML = `${restHere ? `<div class="mb4-banner">💤 이 채팅에서는 쉬는 중이에요. AI에 아무것도 보내지 않아요.<div class="mb4-btnrow"><button class="mb4-btn sm" data-wake>${cfg().offNew ? '✅ 이 채팅에서 켜기' : '▶ 이 채팅에서 다시 켜기'}</button></div></div>` : E.paused() ? '<div class="mb4-banner">⏸ 멈춤 중이에요. AI에 아무것도 보내지 않아요.</div>' : ''}
         ${chat ? catchUp() : ''}
         ${chat ? loveNote() : ''}
         <div class="mb4-shelves" role="tablist">${SHELVES.map((sh) => `<button class="mb4-shelf${sh.id === sid ? ' on' : ''}" data-shelf="${sh.id}" role="tab"><span>${sh.icon}</span><b>${sh.name}</b><small>${nOn(all[sh.id])}</small></button>`).join('')}</div>
@@ -343,6 +345,7 @@ function drawHome(body) {
     body.querySelector('[data-sug-on]')?.addEventListener('click', async (e) => { e.stopPropagation(); const id = e.currentTarget.dataset.sugOn; await R.setApp(id, true); toast(`${meta(id)?.name ?? id}${iga(meta(id)?.name ?? '')} 켜졌어요.`); draw(true); });
     body.querySelector('[data-sug-no]')?.addEventListener('click', (e) => { e.stopPropagation(); (cfg().noSug ??= {})[e.currentTarget.dataset.sugNo] = true; saveCfg(); draw(true); });
     body.querySelectorAll('[data-stop]').forEach((el) => el.addEventListener('click', (e) => e.stopPropagation()));
+    body.querySelector('[data-wake]')?.addEventListener('click', (e) => { e.stopPropagation(); if (setHere(true)) { E.touch(); E.refresh(); R.redrawFrame?.(); R.kick?.(); toast('이 채팅에서 켰어요.'); } draw(true); });
     body.querySelector('[data-unnote]')?.addEventListener('click', (e) => { e.stopPropagation(); const T = R.engine.envOf('touch').store; T.note = null; saveChat(); draw(true); });
     wireGrid(body);
 }
@@ -859,7 +862,7 @@ function drawSet(body) {
     const sw = (attr, on, label, sub = '', dis = false) => `<label class="mb4-sw"><span><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span><input type="checkbox" ${attr} ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}><i></i></label>`;
     // 4.27.1: one page per kind of setting (the tabs on top), not one long page
     const SEC = {
-        basic: `        ${kit.card('쉬기', `${sw('data-c="paused"', c.paused, '⏸ 전체 멈춤', '모든 채팅에서 읽기 · 쪽지를 쉬어요')}${sw('data-s="off"', st?.off, '🔌 이 채팅에서만 끄기', '', !hasChat())}`)}
+        basic: `        ${kit.card('쉬기', `${sw('data-c="paused"', c.paused, '⏸ 전체 멈춤', '모든 채팅에서 읽기 · 쪽지를 쉬어요')}${sw('data-c="offNew"', c.offNew, '🌙 기본은 꺼 두기', '켠 채팅에서만 움직여요 · 채팅을 많이 만들 때 좋아요')}${c.offNew ? sw('data-here="on"', hasChat() && !offHere(c, st), '✅ 이 채팅에서 켜기', hasChat() ? '' : '채팅을 열면 고를 수 있어요', !hasChat()) : sw('data-here="off"', hasChat() && offHere(c, st), '🔌 이 채팅에서만 끄기', '', !hasChat())}`)}
         ${kit.card('함께 쓰기', `${sw('data-c="share"', c.share, '🤝 요약 확장이랑 같이 쓰기', '요약 확장을 쓸 때만 켜 주세요')}
             ${kit.hint('켜면 요약 확장이 이미 해 주는 말(인물 · 관계 · 지난 흐름)은 미트볼이 AI에게 다시 보내지 않아요. 그리고 새로 오는 답마다 미트볼이 적은 날짜 · 새 인물 · 약속을 요약 확장이 읽을 수 있게 넘겨줘요. 지난 답은 건드리지 않아요.')}
             ${hasChat() ? (() => {
@@ -937,9 +940,15 @@ function drawSet(body) {
             toast('같이 쓰기를 켰어요. 다음 답부터 기록을 넘겨요.');
             if (rule && hasChat()) { try { const C = ctx(); await C.saveChat(); await C.reloadCurrentChat(); } catch (e) { /* shown the next time the chat is drawn */ } }
         } else if (el.dataset.c === 'share') toast('같이 쓰기를 껐어요. 이미 넘긴 줄은 그대로 둬요.');
+        // 5.2.3 기본은 꺼 두기: the chat open right now (the one being set up) stays on unless it was switched off before
+        if (el.dataset.c === 'offNew' && el.checked) {
+            const st0 = store(false), keep = hasChat() && !st0?.off;
+            if (keep) setHere(true);
+            toast(keep ? '이제 켠 채팅에서만 움직여요. 지금 채팅은 켜 둔 채로 두었어요.' : '이제 켠 채팅에서만 움직여요. 쓸 채팅에서 「✅ 이 채팅에서 켜기」를 눌러 주세요.');
+        } else if (el.dataset.c === 'offNew') toast('다시 모든 채팅에서 움직여요. 따로 끈 채팅만 빼고요.');
         refresh();
     }));
-    body.querySelector('[data-s]')?.addEventListener('change', (e) => { store(true).off = e.target.checked; saveChat(); refresh(); });
+    body.querySelector('[data-here]')?.addEventListener('change', (e) => { setHere(e.target.dataset.here === 'on' ? e.target.checked : !e.target.checked); refresh(); });
     // the panel's own settings: saved, then everything around the chat is drawn again (the panel never goes away on a change)
     const panelSet = (fn) => { fn(); saveCfg(); paint(); R.redrawFrame?.(); document.dispatchEvent(new CustomEvent('mb4:settings')); root.classList.toggle('mb4-left', c.side === 'left'); draw(true); };
     body.querySelector('[data-pshow]')?.addEventListener('change', (e) => panelSet(() => { P.show = e.target.checked; }));
@@ -1063,7 +1072,8 @@ function checks() {
     const add = (lv, t, sub = '') => out.push({ lv, t, sub });
     add(c.on ? 'ok' : 'bad', c.on ? '미트볼이 켜져 있어요' : '미트볼이 꺼져 있어요');
     if (c.paused) add('bad', '전체 멈춤 중이에요', '⚙️ 맨 위에서 풀 수 있어요');
-    if (st?.off) add('bad', '이 채팅에서 꺼 두었어요');
+    if (c.offNew && offHere(c, st)) add('bad', '이 채팅은 아직 켜지 않았어요', '기본은 꺼 두기 중 · ⚙️ 기본 → 쉬기에서 「이 채팅에서 켜기」');
+    else if (!c.offNew && st?.off) add('bad', '이 채팅에서 꺼 두었어요');
     add(R.active().length ? 'ok' : 'mid', `켠 앱 ${R.active().length}개`, R.active().map((a) => a.name ?? a.id).join(' · '));
     const keys = E.reg.keys().length;
     add('ok', keys ? `답마다 읽는 항목 ${keys}개` : '답을 읽을 필요가 없어요 (AI 안 부름)');

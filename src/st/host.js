@@ -1,11 +1,11 @@
 // Everything that touches the chat application lives in src/st/. This file: saved settings and per-chat data.
 export const KEY = 'meatball5';
 export const OLD_KEY = 'meatball4';   // 미트볼 4: read once to carry a chat over (copied, never changed)          // settings key, chat-metadata key, prompt-slot prefix: all our own
-export const VERSION = '5.2.1';
+export const VERSION = '5.2.3';
 
 export const ctx = () => globalThis.SillyTavern.getContext();
 
-const DEFAULTS = { v: 1, on: true, asked: false, paused: false, profile: '', hud: true, chips: true, side: 'right', apps: {}, cards: {} };
+const DEFAULTS = { v: 1, on: true, asked: false, paused: false, offNew: false, profile: '', hud: true, chips: true, side: 'right', apps: {}, cards: {} };
 // 4.21 the edge panel. open: unfolded (else the icon rail) · mode: 'over' (lies on the chat) | 'push' (moves the chat aside)
 // layout: 'panel' | 'corner' (the four corners, wide screens only) · sec: which sections are folded shut · show: on the screen at all
 export const PANEL = { open: false, mode: 'over', layout: 'panel', show: true, sec: {} };
@@ -56,6 +56,17 @@ export function store(create = false) {
     }
     if (!md[KEY] && create) md[KEY] = { v: 1, ev: {}, apps: {} };
     return md[KEY] ?? null;
+}
+// 5.2.3 쉬기 per chat. Usually Meatball works in every chat but those switched off (st.off). With 「기본은 꺼 두기」 (cfg.offNew)
+// it works only in chats switched on one by one (st.chatOn). Both marks are written together, so a chat keeps its state
+// when the default is changed later.
+export const offHere = (c = cfg(), st = store(false)) => (c?.offNew ? st?.chatOn !== true : !!st?.off);
+export function setHere(on) {
+    const st = store(true);
+    if (!st) return false;
+    st.chatOn = !!on; st.off = !on;
+    saveChat();
+    return true;
 }
 // Saving this chat's data rewrites the whole chat file. Many small saves close together (and one right on top of the
 // application's own save after a reply) can collide on Windows (EPERM on rename). So saves are gathered: one save a

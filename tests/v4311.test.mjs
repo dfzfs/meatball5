@@ -26,7 +26,7 @@ test('💰 the wallet tells its money word; 💌 slips in a few usual spends\' w
     t.E.envOf('wallet').store.unit = '조개'; t.E.touch();
     t.record(0, [['cash', '-800 | 빵'], ['cash', '-1200 | 국밥'], ['cash', '+20000 | 품삯']]);
     assert.equal(t.state('wallet').unit, '조개');
-    const T = await import('../../meatball5-talk/touch.js');
+    const T = await import('../packs/talk/touch.js');
     const env = { cfg: {}, peek: (k) => (k === 'wallet' ? t.state('wallet') : null) };
     const lo = T.giftOf(env, () => 0), hi = T.giftOf(env, () => 0.999);
     assert.ok(lo >= 1200 * 2 * 0.95 && hi <= 1200 * 6 * 1.05, `${lo}..${hi}`);
@@ -35,7 +35,7 @@ test('💰 the wallet tells its money word; 💌 slips in a few usual spends\' w
 });
 
 test('4.31.3 💌 no money is slipped into a wallet that has never seen money in this story', async () => {
-    const T = await import('../../meatball5-talk/touch.js');
+    const T = await import('../packs/talk/touch.js');
     const env = (W, cfg = {}) => ({ cfg, peek: (k) => (k === 'wallet' ? W : null) });
     assert.equal(T.moneyKnown(env({ unit: '', cash: 0, log: [] })), false, 'an unused wallet on a desert island');
     assert.equal(T.moneyKnown(env({ unit: '', cash: 0, log: [] }, { gift: 500 })), true, 'the person set an amount');

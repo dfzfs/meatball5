@@ -6,7 +6,7 @@
 // Bigger things (지도, 가방, 기록, 앱, 설정) open in the mini window (src/ui/win.js) beside the panel.
 // Drawn only on mb4:update, chat changes, a setting change, a theme change and (throttled) a resize. No timers that
 // poll, no blur, no model call. Each section's DOM is replaced only when its words changed.
-import { cfg, saveCfg, saveChat, ctx, VERSION, toast } from '../st/host.js';
+import { cfg, saveCfg, saveChat, ctx, VERSION, toast, hasChat, offHere, setHere } from '../st/host.js';
 import { esc, whole } from '../core/text.js';
 import { TOD_KO } from './kit.js';
 import { dayKo } from '../core/clock.js';
@@ -287,6 +287,8 @@ function moreMenu(anchor) {
         ...(layoutNow() === 'corner' ? [{ ico: 'book-open', label: '기록', view: E?.reg?.has('record') ? 'app:record' : 'today' }, { ico: 'palette', label: '화면 꾸미기', view: 'pset' }, { ico: 'settings', label: '설정', view: 'set' }] : []),
         { ico: 'clipboard-list', label: '오늘 현황', view: 'today' }, { ico: 'store', label: '앱스토어', view: 'market' },
         { ico: E?.paused?.() ? 'play' : 'pause', label: cfg().paused ? '멈춤 풀기' : '전체 멈춤', act: 'pause' },
+        // 5.2.3 this chat alone (with 「기본은 꺼 두기」 the usual way to switch a chat on)
+        ...(hasChat() && !cfg().paused ? [offHere() ? { ico: 'power', label: '이 채팅에서 켜기', act: 'here-on' } : { ico: 'moon', label: '이 채팅에서 끄기', act: 'here-off' }] : []),
         { ico: 'eye-off', label: '패널 숨기기', act: 'hide' },
     ];
     const el = document.createElement('div');
@@ -309,6 +311,11 @@ function moreMenu(anchor) {
         if (b.dataset.press) { document.getElementById(b.dataset.press)?.click(); return; }
         if (b.dataset.view) { open(b.dataset.view); return; }
         if (b.dataset.m === 'hide') { show(false); toast('패널을 숨겼어요. 🪄 메뉴의 「😼 미트볼」로 다시 열어요.'); return; }
+        if (b.dataset.m === 'here-on' || b.dataset.m === 'here-off') {
+            const on = b.dataset.m === 'here-on';
+            if (setHere(on)) { try { E?.touch(); E?.refresh(); } catch (x) { /* next reply */ } toast(on ? '이 채팅에서 켰어요.' : '이 채팅에서 껐어요. 다른 채팅은 그대로예요.'); document.dispatchEvent(new CustomEvent('mb4:update')); }
+            return;
+        }
         if (b.dataset.m === 'pause') { cfg().paused = !cfg().paused; saveCfg(); try { E?.touch(); E?.refresh(); } catch (x) { /* next reply */ } document.dispatchEvent(new CustomEvent('mb4:update')); }
     });
     const away = (e) => { if (e.type === 'keydown' ? e.key === 'Escape' : !el.contains(e.target)) closeMenu(); };

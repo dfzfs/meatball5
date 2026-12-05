@@ -75,7 +75,11 @@ async function quiet(prompt, retry = false) {
         const r = await c.ConnectionManagerRequestService.sendRequest(pid, [{ role: 'system', content: sub(await storySoFar()) }, { role: 'user', content: sub(prompt) }], budget(retry), { stream: false, extractData: true, includePreset: false, includeInstruct: false });
         return String((typeof r === 'string' ? r : r?.content) ?? '');
     }
-    return String(await c.generateQuietPrompt({ quietPrompt: prompt, removeReasoning: true, ...(retry ? { responseLength: budget(true) } : {}) }) ?? '');
+    // 5.2.2 the main connection's quiet prompt also carries 미트볼's story note (length · «carry the scene on»): it is
+    // taken off for this call only, or the model writes novel prose instead of the line and the talk breaks off
+    const run = () => c.generateQuietPrompt({ quietPrompt: prompt, removeReasoning: true, ...(retry ? { responseLength: budget(true) } : {}) });
+    const hush = globalThis.MeatballPack?.hush;
+    return String(await (typeof hush === 'function' ? hush(run) : run()) ?? '');
 }
 // One small call whose answer must be whole. An answer that ran out (no closing tag and a half sentence, or nothing but
 // the opening tag — a thinking model that used its budget up) is asked for ONCE more with twice the room; a last option
@@ -85,7 +89,7 @@ export async function askWhole(prompt, call = quiet) {
     for (const retry of [false, true]) {
         try { raw = await call(prompt, retry); } catch (e) { console.warn('[meatball-moment] call failed', e); raw = ''; }
         res = wholeAnswer(raw, parseMoment(raw));
-        if (res.ok || (res.why === 'none' && raw.trim())) break;          // whole — or plain words without a block (read as one line below)
+        if (res.ok || (retry && res.why === 'none' && raw.trim())) break;  // whole — or (after one more try) plain words without a block, read as one line below
     }
     return { mo: res.ok ? res.mo : null, raw, why: res.ok ? '' : res.why };
 }

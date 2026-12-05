@@ -56,7 +56,7 @@ test('names offered: the book first, then whoever is known, no doubles', () => {
 test('the panel, the shared door and 미트볼 순간 all read the book', () => {
     assert.match(read('src/ui/panel.js'), /PF\.get\(name\)/);
     assert.match(read('src/st/runtime.js'), /face: \(name\)/);
-    assert.match(read('../meatball5-talk/moment/src/moment.js'), /Meatball\?\.face\?\.\(who\)/);
-    assert.match(read('../meatball5-talk/moment/src/sheet.js'), /Meatball\?\.face\?\.\(name\)\?\.e/);
+    assert.match(read('packs/talk/moment/src/moment.js'), /Meatball\?\.face\?\.\(who\)/);
+    assert.match(read('packs/talk/moment/src/sheet.js'), /Meatball\?\.face\?\.\(name\)\?\.e/);
     assert.match(read('src/ui/win.js'), /faces: \['얼굴', drawFaces\]/);
 });

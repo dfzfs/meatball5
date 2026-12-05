@@ -215,3 +215,34 @@ test('line icons: one set, one stroke weight, bundled as path data with its lice
     assert.equal(I.weatherLi('소나기'), 'cloud-rain'); assert.equal(I.weatherLi(''), '');
     assert.match(readFileSync(new URL('../img/LUCIDE-LICENSE.txt', import.meta.url), 'utf8'), /ISC License/);
 });
+
+test('5.2.3 설정 → 기본 → 쉬기: 「기본은 꺼 두기」 turns the per-chat switch into 「이 채팅에서 켜기」, and home offers it too', async () => {
+    const { d } = stage(); const { t, R, c } = await world();
+    const win = await W();
+    const change = (el) => { el.checked = !el.checked; el.dispatchEvent(new window.Event('change', { bubbles: true })); };
+    await win.open(R, 'set:basic'); await wait();
+    assert.ok(d.querySelector('#mb4-win [data-here="off"]'), 'the usual way: 이 채팅에서만 끄기');
+    t.md.off = true;   // this chat was switched off before: it stays off when the default changes
+    change(d.querySelector('#mb4-win [data-c="offNew"]')); await wait();
+    assert.equal(c.offNew, true);
+    const sw = d.querySelector('#mb4-win [data-here="on"]');
+    assert.ok(sw && !sw.checked && d.querySelector('#mb4-win').textContent.includes('이 채팅에서 켜기'));
+    assert.equal(t.E.paused(), true);
+    change(sw); await wait();
+    assert.equal(t.md.chatOn, true); assert.equal(t.E.paused(), false);
+    // home: a resting chat shows the banner with its switch
+    t.md.chatOn = false; t.md.off = true;
+    await win.open(R, 'home'); await wait();
+    const wake = d.querySelector('#mb4-win [data-wake]');
+    assert.ok(wake, 'the banner has 이 채팅에서 켜기');
+    click(wake); await wait();
+    assert.equal(t.md.chatOn, true); assert.equal(t.E.paused(), false);
+    assert.equal(d.querySelector('#mb4-win [data-wake]'), null);
+    // turning the default on from a chat that is not switched off keeps that chat on
+    c.offNew = false;
+    await win.open(R, 'set:basic'); await wait();
+    t.md.chatOn = false; t.md.off = false;
+    change(d.querySelector('#mb4-win [data-c="offNew"]')); await wait();
+    assert.equal(t.md.chatOn, true, 'the chat being set up stays on');
+    win.close();
+});

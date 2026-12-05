@@ -19,7 +19,7 @@ test('an unclosed block, an unknown type and end/gift lines', () => {
 test('the rule lists only the kinds that are on, and nothing when none is', () => {
     assert.equal(buildRule({ types: [] }), '');
     const r = buildRule({ types: ['choice'], freq: 'often' });
-    assert.ok(r.includes('- choice:') && !r.includes('- talk:') && r.includes('whenever'));
+    assert.ok(r.includes('- choice:') && !r.includes('- talk:') && r.includes('on its own') && !r.includes('whenever'));
 });
 test('turn prompt and transcript', () => {
     const a = { type: 'text', who: '미오', turn: 5, skip: 1, gift: '쿠폰', log: [{ me: false, text: '어디야' }, { me: true, text: '가는 중' }, { me: false, text: '빨리 와' }] };
