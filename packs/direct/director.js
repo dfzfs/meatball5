@@ -8,6 +8,8 @@ import { esc, card, hint, acts, val, pill, optList, optCard, optWire } from '../
 
 // ── scene mode: the first reply of a pinned scene gets "start", the ones after get "going" ──────────────────
 const GOING = 'This scene is already under way: pick up exactly where the last reply stopped and carry it forward. Do not set it up again, re-describe the place or the mood, or wrap it up. Take the next part only; keep the rest for later replies';
+// a long reply grows deeper, not wider
+const DEEP = 'Use the length to stay longer inside the scene: more of what people say and do to each other in real time, the pauses and turns between them. Do not fill it with recaps, description of the room or new events.';
 export const OPT = {
     enter: [['skip', '⏩ 타임스킵', 'Time skip to the scene: if the user\'s message says how much time passes, use that; otherwise pick a fitting amount. One line for the passing time, then the scene'],
         ['fill', '➡ 이어서', 'Go on naturally from where the last reply stopped, filling in what happens on the way, then start the scene']],
@@ -16,7 +18,12 @@ export const OPT = {
         ['one', '한 답에 기승전결', 'Tell the whole scene in this reply, beginning to end: setup, development, turn and close']],
     pov: [['auto', '알아서', ''], ['first', '1인칭', 'Write in first person, from the point of view of the main other character in the scene'], ['third', '3인칭 한 명씩', 'Write in close third person, staying with one character at a time'], ['omni', '전지적', 'Write in third person that can move between characters and show what each one thinks']],
     reach: [['auto', '알아서', ''], ['upto', '인풋까지만', 'Write only as far as the user\'s message goes, then stop. Do not go past it or decide what the user\'s character does next'], ['beyond', '인풋 다음도', 'After what the user\'s message covers, carry the story on a little further on your own']],
-    size: [['auto', '알아서', ''], ['short', '짧게', 'Reply length: short, one or two paragraphs'], ['mid', '보통', 'Reply length: medium, three to five paragraphs'], ['long', '길게', 'Reply length: long, six paragraphs or more; take the room the scene needs']],
+    // 5.2.8 lengths in words (and Korean letters), not paragraphs: a paragraph count let long replies come back at
+    // half the size, and a long reply was filled with recaps and new events instead of more of the scene itself.
+    size: [['auto', '알아서', ''], ['short', '짧게', 'Reply length: short, about 150 to 300 words (in Korean, about 500 to 1,000 characters)'],
+        ['mid', '보통', 'Reply length: medium, about 400 to 700 words (in Korean, about 1,300 to 2,300 characters)'],
+        ['long', '길게', `Reply length: long, about 900 to 1,300 words (in Korean, about 3,000 to 4,500 characters). ${DEEP}`],
+        ['xl', '아주 길게', `Reply length: very long, about 1,600 to 2,300 words (in Korean, about 5,500 to 8,000 characters), like a full chapter section. ${DEEP}`]],
 };
 export const BOOST = [
     ['talk', '💬 대사 많이', 'More dialogue and back-and-forth: characters react to each other in what they say, not only in narration'],
