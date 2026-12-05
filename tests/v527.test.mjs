@@ -56,13 +56,12 @@ test('the novel set picks the literary line, and the sensory line asks for a few
     assert.ok(BOOST.some(([id]) => id === 'literary'));
 });
 
-test('5.2.8 lengths are told in words, and there is a very long one that goes deeper, not wider', async () => {
-    const { OPT, styleLines } = await import(src('apps/director.js'));
-    const ids = OPT.size.map(([id]) => id);
-    assert.deepEqual(ids, ['auto', 'short', 'mid', 'long', 'xl']);
-    for (const [id, , t] of OPT.size) if (id !== 'auto') assert.match(t, /\d[\d,]* to [\d,]+ words/);
-    const xl = styleLines({ pick: { size: 'xl' } }).join(' ');
-    assert.match(xl, /1,400 to 2,000 words/);
-    assert.match(xl, /Do not fill it with recaps/);
-    assert.ok(!/paragraphs or more/.test(styleLines({ pick: { size: 'long' } }).join(' ')));
+test('5.2.9 the length is whatever the person types; old steps carry over as words', async () => {
+    const { OPT, styleLines, sizeText, SETS } = await import(src('apps/director.js'));
+    assert.equal(OPT.size, undefined);
+    assert.deepEqual(styleLines({}), []);
+    assert.ok(styleLines({ sizeText: '한국어 6000자' }).includes('Reply length: 한국어 6000자. Keep to it.'));
+    assert.equal(sizeText({ pick: { size: 'long' } }), '900~1,300 words');      // saved by 5.2.8 or before
+    assert.equal(sizeText({ sizeText: '', pick: { size: 'long' } }), '');       // emptied by the person: no length line
+    assert.ok(SETS.every(([, , x]) => x.size == null));                        // the quick sets leave the length alone
 });

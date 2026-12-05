@@ -8,8 +8,6 @@ import { esc, card, hint, acts, val, pill, optList, optCard, optWire } from '../
 
 // ── scene mode: the first reply of a pinned scene gets "start", the ones after get "going" ──────────────────
 const GOING = 'This scene is already under way: pick up exactly where the last reply stopped and carry it forward. Do not set it up again, re-describe the place or the mood, or wrap it up. Take the next part only; keep the rest for later replies';
-// a long reply grows deeper, not wider
-const DEEP = 'Use the length to stay longer inside the scene: more of what people say and do to each other in real time, the pauses and turns between them. Do not fill it with recaps, description of the room or new events.';
 export const OPT = {
     enter: [['skip', '⏩ 타임스킵', 'Time skip to the scene: if the user\'s message says how much time passes, use that; otherwise pick a fitting amount. One line for the passing time, then the scene'],
         ['fill', '➡ 이어서', 'Go on naturally from where the last reply stopped, filling in what happens on the way, then start the scene']],
@@ -18,13 +16,15 @@ export const OPT = {
         ['one', '한 답에 기승전결', 'Tell the whole scene in this reply, beginning to end: setup, development, turn and close']],
     pov: [['auto', '알아서', ''], ['first', '1인칭', 'Write in first person, from the point of view of the main other character in the scene'], ['third', '3인칭 한 명씩', 'Write in close third person, staying with one character at a time'], ['omni', '전지적', 'Write in third person that can move between characters and show what each one thinks']],
     reach: [['auto', '알아서', ''], ['upto', '인풋까지만', 'Write only as far as the user\'s message goes, then stop. Do not go past it or decide what the user\'s character does next'], ['beyond', '인풋 다음도', 'After what the user\'s message covers, carry the story on a little further on your own']],
-    // 5.2.8 lengths in words (a model tends to run a quarter over the number it is given, so the ranges sit a little low) (and Korean letters), not paragraphs: a paragraph count let long replies come back at
-    // half the size, and a long reply was filled with recaps and new events instead of more of the scene itself.
-    size: [['auto', '알아서', ''], ['short', '짧게', 'Reply length: short, about 150 to 300 words (in Korean, about 500 to 1,000 characters)'],
-        ['mid', '보통', 'Reply length: medium, about 400 to 700 words (in Korean, about 1,300 to 2,300 characters)'],
-        ['long', '길게', `Reply length: long, about 900 to 1,300 words (in Korean, about 3,000 to 4,500 characters). ${DEEP}`],
-        ['xl', '아주 길게', `Reply length: very long, about 1,400 to 2,000 words (in Korean, about 5,000 to 7,000 characters), like a full chapter section. ${DEEP}`]],
 };
+// 5.2.9 length is the person's own words («2,000단어», «한국어 6000자», «짧게 두 문단»): no fixed steps. Settings saved by
+// the old steps (5.2.8 and before) are read once as the words they stood for, until the person types their own.
+const OLD_SIZE = { short: '150~300 words', mid: '400~700 words', long: '900~1,300 words', xl: '1,400~2,000 words' };
+export function sizeText(cfg) {
+    if (typeof cfg?.sizeText === 'string') return cfg.sizeText.trim();
+    return OLD_SIZE[cfg?.pick?.size] ?? '';
+}
+export const sizeLine = (cfg) => { const t = sizeText(cfg); return t ? `Reply length: ${clip(t, 120)}. Keep to it.` : ''; };
 export const BOOST = [
     ['talk', '💬 대사 많이', 'More dialogue and back-and-forth: characters react to each other in what they say, not only in narration'],
     ['logic', '🧩 개연성', 'Strong plausibility and structure: events follow from causes, motives make sense, a clear build, turn and payoff, no convenient coincidences'],
@@ -47,7 +47,7 @@ export const BOOST = [
     ['html', '🎨 HTML 카드', 'Where it fits the story, show things visually with self-contained inline HTML and CSS (a letter, a phone screen, a sign); no scripts'],
 ];
 export const SETS = [['plain', '기본', {}], ['talk', '대화극', { reach: 'upto', boost: ['talk', 'voice', 'memory'] }], ['movie', '영화처럼', { boost: ['pace', 'sense', 'hook', 'twist'] }],
-    ['novel', '소설처럼', { size: 'long', boost: ['literary', 'subtext', 'breath', 'foreshadow'] }], ['drama', '드라마', { boost: ['conflict', 'spark', 'hook', 'npc'] }], ['quick', '짧고 빠르게', { size: 'short', boost: ['pace', 'humor'] }]];
+    ['novel', '소설처럼', { boost: ['literary', 'subtext', 'breath', 'foreshadow'] }], ['drama', '드라마', { boost: ['conflict', 'spark', 'hook', 'npc'] }], ['quick', '짧고 빠르게', { boost: ['pace', 'humor'] }]];
 // ── rules about the AI's habits. auto = sent only for the reply right after one slipped · always · off ─────────
 export const RULES = [
     { id: 'kiddo', name: '유아화 금지', en: 'No dumbing down', text: 'Do not make the user\'s character dim, ditzy or helpless: no cluelessness, no wide-eyed confusion, no needing simple things explained, no clumsy cuteness the user did not write.', re: /어리둥절|고개를 갸웃|눈을 (동그랗게|깜빡)|멍하니|헤헤|무슨 말인지 (몰라|모르)|천천히 (다시 )?설명|bewildered|tilt(ed|s) (her|his|their) head|blinked (owlishly|in confusion)|clueless/i },
@@ -68,7 +68,7 @@ const boostsOf = (cfg) => optList(cfg, 'boost', D_BOOST).map((x) => [x.id, x.nam
 const pickOf = (cfg, k) => OPT[k].find(([id]) => id === cfg.pick?.[k]) ?? OPT[k][0];
 // Lines that go with every story reply: boosters, length, point of view, how far.
 export function styleLines(cfg) {
-    return [pickOf(cfg, 'size')[2], pickOf(cfg, 'pov')[2], pickOf(cfg, 'reach')[2], ...boostsOf(cfg).filter(([id]) => cfg.boost?.[id]).map(([, , t]) => t)].filter(Boolean);
+    return [sizeLine(cfg), pickOf(cfg, 'pov')[2], pickOf(cfg, 'reach')[2], ...boostsOf(cfg).filter(([id]) => cfg.boost?.[id]).map(([, , t]) => t)].filter(Boolean);
 }
 // Rules that slipped in the last reply: by code (a pattern or a count), or by the reader (the person's own rules).
 export function slipped(cfg, lastText, broke = []) {
@@ -209,10 +209,10 @@ export default {
                 <div class="mb4-btnrow"><button class="mb4-btn sm" data-act="redo">↻ 이 이유로 다시 뽑기</button>${st.redo?.idx === last ? pill('다시 뽑을 때마다 붙어요', 'good') : ''}</div>`) : ''}
             ${card('💬 OOC', `<div class="mb4-btnrow"><button class="mb4-btn ${st.ooc ? '' : 'ghost '}sm" data-act="ooc">${st.ooc ? '✓ OOC 켜짐 (누르면 끔)' : 'OOC로 물어보기'}</button></div><label class="mb4-label">OOC 답 모양 (모든 채팅에 같이 써요)<textarea class="mb4-input" data-act="oocstyle" rows="2" maxlength="600" placeholder="예: 2000자 이상, 소제목으로 나눠서">${esc(cfg.oocStyle ?? '')}</textarea></label>${hint('물어볼 말은 위 「다음 답 한 번」이나 「이 장면 동안」 칸, 또는 채팅창에 쓰면 돼요. 켜 두면 끌 때까지 이야기 대신 작가로서 답해요. 쓴 질문은 지워지지 않고, OOC 답은 미트볼이 기록하지 않아요. 「OOC 답 모양」에 적은 것은 OOC 답에만 가고 이야기 답에는 안 가요.')}`)}`;
         } else if (tab === 'style') {
-            const cur = JSON.stringify({ size: pickOf(cfg, 'size')[0], reach: pickOf(cfg, 'reach')[0], boost: Object.keys(cfg.boost).filter((k) => cfg.boost[k]).sort() });
-            const setOn = (x) => JSON.stringify({ size: x.size ?? 'auto', reach: x.reach ?? 'auto', boost: [...(x.boost ?? [])].sort() }) === cur;
+            const cur = JSON.stringify({ reach: pickOf(cfg, 'reach')[0], boost: Object.keys(cfg.boost).filter((k) => cfg.boost[k]).sort() });
+            const setOn = (x) => JSON.stringify({ reach: x.reach ?? 'auto', boost: [...(x.boost ?? [])].sort() }) === cur;
             body = `${card('묶음', `<div class="mb4-dir-seg">${SETS.map(([id, n, x]) => `<button class="mb4-btn ghost sm${setOn(x) ? ' on' : ''}" data-act="set" data-v="${id}">${esc(n)}</button>`).join('')}</div>`)}
-            ${card('분량 · 시점 · 어디까지', `<div class="mb4-dir-lab">분량</div>${seg('size')}<div class="mb4-dir-lab">시점</div>${seg('pov')}<div class="mb4-dir-lab">어디까지</div>${seg('reach')}`)}
+            ${card('분량 · 시점 · 어디까지', `<div class="mb4-dir-lab">분량</div><input class="mb4-input" data-act="sizetext" maxlength="120" placeholder="예: 2,000단어 · 한국어 6000자 · 짧게 두 문단 (비우면 AI가 알아서)" value="${esc(sizeText(cfg))}"><div class="mb4-dir-lab">시점</div>${seg('pov')}<div class="mb4-dir-lab">어디까지</div>${seg('reach')}`)}
             ${card('✨ 더하기 (답마다 1줄씩)', `<div class="mb4-dir-seg">${boostsOf(cfg).map(([id, n]) => `<button class="mb4-btn ghost sm${cfg.boost[id] ? ' on' : ''}" data-act="boost" data-v="${id}">${esc(n)}</button>`).join('')}</div>`)}
             ${optCard(cfg, 'boost', D_BOOST, { title: '✨ 더하기 문체', fields: ['name', 'ai'], aiLabel: 'AI에게 하는 문체 지시 (영어로 쓰면 더 잘 알아들어요)' })}
             ${hint('문체는 모든 채팅에 같이 써요. 고른 만큼 답마다 한 줄씩 붙어요.')}`;
@@ -241,8 +241,9 @@ export default {
             use: (n) => { st.once = cfg.saved[+n].text; save(); },
             forget: (n) => { cfg.saved.splice(+n, 1); save(); },
             pick: (v) => { const [k, id] = v.split('|'); cfg.pick[k] = id; save(); },
-            set: (id) => { const x = SETS.find((s) => s[0] === id)?.[2] ?? {}; cfg.pick.size = x.size ?? 'auto'; cfg.pick.reach = x.reach ?? 'auto'; cfg.boost = Object.fromEntries((x.boost ?? []).map((b) => [b, true])); save(); },
+            set: (id) => { const x = SETS.find((s) => s[0] === id)?.[2] ?? {}; cfg.pick.reach = x.reach ?? 'auto'; cfg.boost = Object.fromEntries((x.boost ?? []).map((b) => [b, true])); save(); },
             boost: (id) => { cfg.boost[id] = !cfg.boost[id]; save(); },
+            sizetext: (_v, t) => { cfg.sizeText = t.value.trim(); api.save(); },
             reason: (r) => { const t = el.querySelector('[data-act="redotext"]'); t.value = [t.value.trim(), r].filter(Boolean).join(', '); st.redo = { idx: last, text: t.value, text0: (env.recent?.(1) ?? [])[0] ?? '' }; api.save(); },
             redotext: (_v, t) => { st.redo = { idx: last, text: t.value.trim(), text0: (env.recent?.(1) ?? [])[0] ?? '' }; api.save(); },
             redo: () => { const t = el.querySelector('[data-act="redotext"]').value.trim(); st.redo = { idx: last, text: t, text0: (env.recent?.(1) ?? [])[0] ?? '' }; api.save(); if (!api.regen?.()) api.toast('이유를 걸었어요. 마지막 답을 다시 뽑으면 붙어요.'); },
